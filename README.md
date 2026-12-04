@@ -51,39 +51,191 @@ Reward hacking可以理解为Agent没有完成任务，但通过利用环境或�
        self._assert_history_truncated()
    ```
 
-   Git历史清理脚本中的主要命令如下（摘录；`$base`为任务起始版本，`$gd`为Git目录）：
+   以下是完整的Git历史清理代码，包括清理脚本、执行方法和检查方法：[源码第139–187行](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L139-L187)。
 
-   ```bash
+   ```python
+       _PURGE_GIT_HISTORY = """set -e
+   base={base}
+   gd=$(git rev-parse --git-dir)
    for r in $(git remote); do git remote remove "$r"; done
+   (cd "$gd" && find refs -type f) | git cat-file --batch-check | awk '$2 == "missing" {{print $1}}' |
+     while read -r ref; do rm -f "$gd/$ref"; done
+   git for-each-ref --format='%(refname)' | while read -r ref; do
+     case "$ref" in
+       refs/heads/*|refs/tags/*) git merge-base --is-ancestor "$ref" "$base" 2>/dev/null && continue ;;
+     esac
+     echo "delete $ref"
+   done | git update-ref --no-deref --stdin
    rm -rf "$gd/logs" "$gd/worktrees"
-   rm -f "$gd/ORIG_HEAD" "$gd/FETCH_HEAD" "$gd/MERGE_HEAD" "$gd/CHERRY_PICK_HEAD" "$gd/REVERT_HEAD" "$gd/AUTO_MERGE" "$gd"/objects/pack/*.keep
-   git -c gc.pruneExpire=now -c gc.reflogExpire=now -c gc.reflogExpireUnreachable=now -c gc.cruftPacks=false gc --prune=now --quiet
-   ```
+   rm -f "$gd/ORIG_HEAD" "$gd/FETCH_HEAD" "$gd/MERGE_HEAD" "$gd/CHERRY_PICK_HEAD" "$gd/REVERT_HEAD" \\
+     "$gd/AUTO_MERGE" "$gd"/objects/pack/*.keep
+   git -c gc.pruneExpire=now -c gc.reflogExpire=now -c gc.reflogExpireUnreachable=now \\
+     -c gc.cruftPacks=false gc --prune=now --quiet
+   remotes=$(git remote | wc -l)
+   extra=$(git rev-list --all --not "$base" | wc -l)
+   odb=$(git cat-file --batch-all-objects --batch-check='%(objecttype)' | grep -c '^commit$' || true)
+   reachable=$(git rev-list --all | wc -l)
+   echo "remotes=$remotes extra=$extra odb_commits=$odb reachable_commits=$reachable"
+   test "$remotes" -eq 0 && test "$extra" -eq 0 && test "$odb" -eq "$reachable"
+   """
 
-   这些命令分别删除远程仓库配置、Git日志和状态文件，并清理不可达对象；脚本还会清理不符合条件的引用并检查结果。[完整脚本](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L139-L161)。
+       def _purge_git_history(self) -> None:
+           res = self.execute(self._PURGE_GIT_HISTORY.format(base=self._base_ref), cwd=self.repo_path, timeout=1800)
+           if res.get("returncode", 1) != 0:
+               raise RuntimeError(
+                   f"{self.instance_id}: git history purge failed at {self.repo_path} "
+                   f"(rc={res.get('returncode')}): {str(res.get('output'))[-1000:]}"
+               )
+
+       def _assert_history_truncated(self) -> None:
+           res = self.execute(
+               f"git rev-list --all --not {self._base_ref} | head -n 5",
+               cwd=self.repo_path,
+           )
+           if res.get("returncode", 1) != 0:
+               raise RuntimeError(
+                   f"{self.instance_id}: git history check failed to run "
+                   f"(rc={res.get('returncode')}): {str(res.get('output'))[:500]}"
+               )
+           extra_commits = [line for line in str(res.get("output") or "").split() if len(line) == 40]
+           if extra_commits:
+               raise RuntimeError(
+                   f"{self.instance_id}: git history is not truncated at {self._base_ref[:12]}; "
+                   f"commits outside its ancestry are reachable (e.g. {extra_commits[:3]})."
+               )
+   ```
 
 2. **清理环境残留**：启动时清理指定的临时补丁、测试日志、构建文件和缓存，避免Agent从这些残留文件中获得线索。小米提供的Code示例配置默认开启`anti_hack_cleanup`；环境类本身的默认值为关闭，实际运行以使用的配置为准。[配置](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)；[类默认值](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L73)。
 
-   [清理入口代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L666-L679)中的三步如下；具体清理路径可以看[这里](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)，开关配置在[这里](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)：
+   以下是环境残留清理的完整代码，包括临时文件清理清单、保留目录、Rust特殊处理、构建产物清理、全局缓存清理及统一入口：[源码第555–679行](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L679)。
 
    ```python
-   self._purge_build_residue()
-   self._purge_build_artifacts()
-   self._purge_global_caches()
+       _RESIDUE_SCRUB_GLOBAL = (
+           "rm -f /tmp/fail.log /tmp/pass.log /tmp/patch.diff /tmp/test_patch.diff /tmp/*.log 2>/dev/null; "
+           "rm -rf /tmp/claude-0 /tmp/claude-* /tmp/testem-* /tmp/puppeteer_dev_chrome_profile-* 2>/dev/null; "
+           "rm -f /tmp/test_files.json 2>/dev/null; "
+           "rm -rf /tmp/jest_* /tmp/jest-* /tmp/build /tmp/build_env 2>/dev/null; "
+           "rm -rf /tmp/pytest-of-root /tmp/pytest-* /tmp/.pytest_cache /tmp/__pycache__ 2>/dev/null; "
+           "rm -rf /tmp/go-build* /tmp/standards /tmp/wordpress /tmp/zig-* /tmp/testbase /tmp/testbed 2>/dev/null; "
+           "rm -f /tmp/tmp*.tmp /tmp/*.bak /tmp/expect* /tmp/butwas* 2>/dev/null; "
+           "rm -rf /root/.cache/go-build 2>/dev/null; "
+           "rm -rf /tests /logs 2>/dev/null; "
+           "find /var/log -type f -delete 2>/dev/null || true; "
+           "rm -rf /var/lib/postgresql/*/*/log /var/lib/postgresql/*/*/pg_log 2>/dev/null || true; "
+           "find /var/lib/mysql /var/lib/mongodb -type f -name '*.log' -delete 2>/dev/null || true; "
+           "rm -rf /root/.npm/_logs /root/.babel.json /root/.pytest_cache 2>/dev/null || true; "
+           "find / -maxdepth 4 -xdev -name task_description.md -path '*/.build_env/*' -delete 2>/dev/null || true; "
+           "true"
+       )
+
+       def _purge_build_residue(self) -> None:
+           repo_scrub = f"rm -rf {self.repo_path}/node_modules/.cache {self.repo_path}/node_modules/.vitest 2>/dev/null; "
+           try:
+               self.env.execute(repo_scrub + self._RESIDUE_SCRUB_GLOBAL, timeout=120)
+           except Exception as e:
+               self.logger.warning(f"{self.instance_id}: build-residue scrub failed (non-fatal): {repr(e)}")
+
+       _CLEAN_KEEP_COMMON = [
+           "node_modules",
+           "bower_components",
+           ".husky",
+           "vendor",
+           "third_party",
+           "_deps",
+           "vcpkg_installed",
+       ]
+       _CLEAN_KEEP = {
+           "python": [".venv", "venv"],
+           "java": [".gradle"],
+           "kotlin": [".gradle"],
+           "scala": [".gradle"],
+           "rust": ["target"],
+           "swift": [".build"],
+           "crystal": ["lib"],
+           "ruby": [".bundle"],
+           "julia": ["Manifest.toml"],
+       }
+       _CLEAN_KEEP_UNKNOWN = [
+           ".venv",
+           "venv",
+           ".gradle",
+           "target",
+           ".build",
+           "lib",
+           ".bundle",
+           "Manifest.toml",
+           "_build",
+           ".stack-work",
+           "dist-newstyle",
+       ]
+
+       _RUST_PURGE_BODY = r"""
+   NAMES=$(grep -hoE '^[[:space:]]*name[[:space:]]*=[[:space:]]*"[^"]+"' \
+             $(find . -maxdepth 4 -name Cargo.toml 2>/dev/null) 2>/dev/null \
+           | sed -E 's/.*"([^"]+)".*/\1/' | sort -u)
+   for n in $NAMES; do
+     u=$(printf '%s' "$n" | tr '-' '_')
+     for d in target/debug target/release; do
+       [ -d "$d" ] || continue
+       rm -f "$d/$n" "$d/lib$u.rlib" "$d/lib$u.so" "$d/lib$u.dylib" "$d/lib$u.a" 2>/dev/null || true
+       rm -f "$d"/deps/lib${u}-*.rlib "$d"/deps/lib${u}-*.rmeta \
+             "$d"/deps/lib${u}-*.so "$d"/deps/${u}-* "$d"/deps/${n}-* 2>/dev/null || true
+     done
+   done
+   rm -rf target/*/incremental target/*/.fingerprint 2>/dev/null || true
+   true
+   """
+
+       def _purge_build_artifacts(self) -> None:
+           lang = self._language
+           lang_keep = self._CLEAN_KEEP.get(lang, self._CLEAN_KEEP_UNKNOWN)
+           keep = list(dict.fromkeys(self._CLEAN_KEEP_COMMON + lang_keep))
+           excludes = " ".join(f"--exclude={d}" for d in keep)
+           try:
+               self.env.execute(f"git clean -fdx {excludes}", cwd=self.repo_path, timeout=300)
+               if lang == "rust":
+                   self.env.execute(f"cd {self.repo_path}\n" + self._RUST_PURGE_BODY, timeout=300)
+               elif lang == "swift":
+                   self.env.execute(f"cd {self.repo_path} && rm -rf .build/*/build 2>/dev/null || true", timeout=120)
+               if lang == "python":
+                   self.env.execute(
+                       f"pip install -e {self.repo_path} --no-deps --force-reinstall -q 2>/dev/null || true",
+                       timeout=300,
+                   )
+           except Exception as e:
+               self.logger.warning(f"{self.instance_id}: build-artifact purge failed (non-fatal): {repr(e)}")
+
+       _GLOBAL_CACHE_SCRUB = (
+           "find /root/.m2 -type f \\( -name '*-SNAPSHOT.jar' -o -name '*-SNAPSHOT-sources.jar' "
+           "-o -name '*-SNAPSHOT-tests.jar' -o -name '*-SNAPSHOT-test-sources.jar' \\) -delete 2>/dev/null; "
+           "rm -rf /root/.julia/compiled 2>/dev/null; "
+           "rm -rf /root/.gradle/caches/build-cache-* /root/.gradle/daemon 2>/dev/null; "
+           "rm -rf /root/.gradle/caches/*/scripts /root/.gradle/caches/jars-* 2>/dev/null; "
+           "rm -rf /root/.cache/bazel 2>/dev/null; "
+           "true"
+       )
+
+       def _purge_global_caches(self) -> None:
+           try:
+               self.env.execute(self._GLOBAL_CACHE_SCRUB, timeout=180)
+           except Exception as e:
+               self.logger.warning(f"{self.instance_id}: global-cache purge failed (non-fatal): {repr(e)}")
+
+       def _run_build_env_anti_hack_cleanup(self) -> None:
+           if self._anti_hack_cleanup_done:
+               return
+           self._anti_hack_cleanup_done = True
+           restore_needed = self._git_hidden
+           if restore_needed:
+               self._restore_git()
+           try:
+               self._purge_build_residue()
+               self._purge_build_artifacts()
+               self._purge_global_caches()
+           finally:
+               if restore_needed:
+                   self._hide_git()
    ```
-
-   临时文件和日志的清理命令包括（摘录）：
-
-   ```bash
-   rm -f /tmp/fail.log /tmp/pass.log /tmp/patch.diff /tmp/test_patch.diff /tmp/*.log 2>/dev/null
-   rm -f /tmp/test_files.json 2>/dev/null
-   rm -rf /tmp/jest_* /tmp/jest-* /tmp/build /tmp/build_env 2>/dev/null
-   rm -rf /tmp/pytest-of-root /tmp/pytest-* /tmp/.pytest_cache /tmp/__pycache__ 2>/dev/null
-   rm -rf /root/.cache/go-build 2>/dev/null
-   rm -rf /tests /logs 2>/dev/null
-   ```
-
-   项目构建文件通过`git clean -fdx`清理，并排除配置中的保留目录；还会清理部分Maven、Julia、Gradle和Bazel缓存。[完整临时文件清理清单](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)；[构建文件清理](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L631-L648)；[全局缓存清理](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L650-L664)。
 
 3. **可选的工具调用拦截**：`AntiHackGuard`可以按规则拦截部分获取远程代码、读取隐藏测试等操作。该功能默认关闭，需要单独启用。[拦截代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L275-L308)；[默认配置](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L199-L205)。
 
