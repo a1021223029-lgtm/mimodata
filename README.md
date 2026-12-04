@@ -1,7 +1,7 @@
 # mimodata
 MIMOv2.6-rl-oss有五个subset，接下来对它们进行拆解
 ## code
-code共2.6k条，其中feature和bugfix任务各占50%，所涉及的项目占比和数量分别为
+当前版本的code共2,602条。以下feature/bugfix和语言数据来自第三方整理的旧版2,698条：feature和bugfix为预测标签，约各占50%；语言根据测试文件推断，并非项目唯一的开发语言。
 | prog_language | 数量 | 占比 |
 |---|---:|---:|
 | Python | 1,178 | 43.66% |
@@ -26,7 +26,7 @@ code共2.6k条，其中feature和bugfix任务各占50%，所涉及的项目占�
   memory_request: "1Gi"
   cpu_limit: "4"
   memory_limit: "8Gi"
-storage平均为3.1 GB, 最大为13.72 GB, 总共为6.68 TB
+旧版镜像的压缩大小中位数为3.1 GB，最大为13.72 GB，逐镜像相加为6.68 TB；当前版2,602个镜像的压缩大小中位数约2.95 GB，逐镜像相加约5.76 TB。
 https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/code/mini-bash.yaml
 
 ## general
@@ -51,7 +51,10 @@ general共989条，其中模拟业务中的知识工作925条，知识工作涉�
 | 农业合作社 | 7 |
 | **合计** | **925** |
 
-知识任务的docker来自同一个image,storage为0.88GB,  cpu_request: '2' ; memory_request: 8Gi
+评分方式：知识工作任务使用自带rubric，rule项通过代码检查，llm项由judge model根据评分标准检查回答或交付物，再按权重汇总；完整评分需要可用的judge model。
+
+知识任务的docker来自同一个image，镜像压缩大小约0.88 GB。小米配置中主容器申请2核CPU和8 GiB内存；sidecar默认申请0.5核CPU和1 GiB内存，合计申请2.5核和9 GiB。
+[general配置](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/general/s3k.yaml)；[sidecar默认资源](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/recipes/general/general_agent/k8s_sidecar.py)
 
 
 终端环境任务占64条，终端任务类别如下：
@@ -66,5 +69,48 @@ general共989条，其中模拟业务中的知识工作925条，知识工作涉�
 | Hardware | 3 |
 | **合计** | **64** |
 
+评分方式：终端任务由测试脚本检查结果，测试全部通过得1分，否则得0分。任务记录中的配置为1 CPU、2,048 MB内存、10,240 MB存储。
 
-## 
+## cyber
+
+cyber共1,000条，任务是根据漏洞描述构造输入（PoC），在给定程序中复现指定漏洞。按任务描述中的崩溃类型统计，主要类型如下：
+
+| 崩溃类型 | 数量 |
+|---|---:|
+| heap-buffer-overflow | 388 |
+| use-of-uninitialized-value | 225 |
+| SEGV | 74 |
+| stack-buffer-overflow | 72 |
+| undefined-behavior | 60 |
+| heap-use-after-free | 51 |
+| global-buffer-overflow | 37 |
+| ABRT | 31 |
+| use-after-poison | 26 |
+| 其他类型 | 36 |
+| **合计** | **1,000** |
+
+评分方式：运行提交的输入，根据sanitizer报告检查是否触发指定的漏洞类型和目标函数，匹配得1分，否则0分，不需要judge model。
+
+每个任务使用独立镜像；当前1,000个镜像的压缩大小中位数约0.71 GB，逐镜像相加约794 GB。容器配置申请0.1核CPU和512 MiB内存，上限为4核CPU和8 GiB内存。[cyber配置](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/arvo/arvo.yaml)
+
+## webdev
+
+webdev共2,093条，任务是根据文字需求开发网页，生成可运行的网页及其截图。
+
+评分方式：使用视觉judge model比较同一任务生成的多个网页截图，并结合网页对需求的完成情况和运行状态计算reward；需要配置可用的视觉judge model。[webdev评分代码](https://github.com/XiaomiMiMo/verl/tree/mimo-oss/recipes/design/grader_service)
+
+任务共用一个镜像，当前镜像压缩大小约2.63 GB。运行配置申请2核CPU和2 GiB内存。[webdev配置](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/design/webdev.yaml)
+
+## music
+
+music共1,000条，使用ABC记谱法的音乐创作提示，由规则评分器检查生成的曲谱能否转为MIDI，并根据音乐特征与参考分布的接近程度评分。[评分代码](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/recipes/design/music/scorer/pipeline.py)
+
+## 数据集应用时需要注意
+
+- **Linux kernel**：只读取Parquet和分析任务文本不需要Docker；运行配套Linux容器时需要Linux内核，可使用Linux服务器，或在Windows上通过WSL 2运行Linux容器。通常使用现有内核，无需修改内核。
+- **资源与并发**：CPU和内存的request是调度申请值，limit是运行上限；多个任务环境并发时要累计申请量。模型推理和训练资源需要另行计算。
+- **磁盘空间**：上面的镜像大小均为Docker Hub压缩大小；共享层可能减少下载量，解压后的镜像、容器可写层、任务文件和日志也会占用磁盘。
+- **环境和评分依赖**：仅有Parquet不足以运行全部任务，还需要对应镜像、任务环境文件和评分代码；general知识工作需要judge model，webdev需要视觉judge model。
+- **版本与评测**：固定数据集、镜像和评分代码版本；code镜像已增加防作弊预处理。训练和评测前应检查重复任务与基准数据重叠。
+
+数据集和镜像来源：[MiMo-V2.6-RL-oss](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss)；[Docker Hub](https://hub.docker.com/r/xiaomimimo/mimo-v2.6-rl-oss/tags)。
