@@ -51,7 +51,18 @@ Reward hacking可以理解为Agent没有完成任务，但通过利用环境或�
        self._assert_history_truncated()
    ```
 
-2. **清理环境残留**：启动时清理指定的临时补丁、测试日志、构建文件和缓存，避免Agent从这些残留文件中获得线索。小米提供的Code示例配置开启了`anti_hack_cleanup`，实际运行时是否执行取决于配置。
+   Git历史清理脚本中的主要命令如下（摘录；`$base`为任务起始版本，`$gd`为Git目录）：
+
+   ```bash
+   for r in $(git remote); do git remote remove "$r"; done
+   rm -rf "$gd/logs" "$gd/worktrees"
+   rm -f "$gd/ORIG_HEAD" "$gd/FETCH_HEAD" "$gd/MERGE_HEAD" "$gd/CHERRY_PICK_HEAD" "$gd/REVERT_HEAD" "$gd/AUTO_MERGE" "$gd"/objects/pack/*.keep
+   git -c gc.pruneExpire=now -c gc.reflogExpire=now -c gc.reflogExpireUnreachable=now -c gc.cruftPacks=false gc --prune=now --quiet
+   ```
+
+   这些命令分别删除远程仓库配置、Git日志和状态文件，并清理不可达对象；脚本还会清理不符合条件的引用并检查结果。[完整脚本](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L139-L161)。
+
+2. **清理环境残留**：启动时清理指定的临时补丁、测试日志、构建文件和缓存，避免Agent从这些残留文件中获得线索。小米提供的Code示例配置默认开启`anti_hack_cleanup`；环境类本身的默认值为关闭，实际运行以使用的配置为准。[配置](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)；[类默认值](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L73)。
 
    [清理入口代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L666-L679)中的三步如下；具体清理路径可以看[这里](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)，开关配置在[这里](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)：
 
@@ -60,6 +71,19 @@ Reward hacking可以理解为Agent没有完成任务，但通过利用环境或�
    self._purge_build_artifacts()
    self._purge_global_caches()
    ```
+
+   临时文件和日志的清理命令包括（摘录）：
+
+   ```bash
+   rm -f /tmp/fail.log /tmp/pass.log /tmp/patch.diff /tmp/test_patch.diff /tmp/*.log 2>/dev/null
+   rm -f /tmp/test_files.json 2>/dev/null
+   rm -rf /tmp/jest_* /tmp/jest-* /tmp/build /tmp/build_env 2>/dev/null
+   rm -rf /tmp/pytest-of-root /tmp/pytest-* /tmp/.pytest_cache /tmp/__pycache__ 2>/dev/null
+   rm -rf /root/.cache/go-build 2>/dev/null
+   rm -rf /tests /logs 2>/dev/null
+   ```
+
+   项目构建文件通过`git clean -fdx`清理，并排除配置中的保留目录；还会清理部分Maven、Julia、Gradle和Bazel缓存。[完整临时文件清理清单](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)；[构建文件清理](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L631-L648)；[全局缓存清理](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L650-L664)。
 
 3. **可选的工具调用拦截**：`AntiHackGuard`可以按规则拦截部分获取远程代码、读取隐藏测试等操作。该功能默认关闭，需要单独启用。[拦截代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L275-L308)；[默认配置](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L199-L205)。
 
