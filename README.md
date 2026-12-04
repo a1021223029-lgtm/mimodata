@@ -1,7 +1,7 @@
 # mimodata
 MIMOv2.6-rl-oss有五个subset，接下来对它们进行拆解
 ## code
-code共2,602条，其中预测为feature的任务1,300条，bugfix任务1,302条，约各占50%。以下语言根据测试文件推断：
+code共2,602条，其中预测为feature的任务1,300条，bugfix任务1,302条，约各占50%。任务的编程语言自动分类如下：
 | prog_language | 数量 | 占比 |
 |---|---:|---:|
 | Python | 1,159 | 44.54% |
@@ -20,6 +20,8 @@ code共2,602条，其中预测为feature的任务1,300条，bugfix任务1,302条
 | Kotlin | 2 | 0.08% |
 | Rust | 2 | 0.08% |
 | **合计** | **2,602** | **约 100%** |
+
+语言分类来自[第三方整理数据](https://huggingface.co/datasets/Aswina1636/mimo-rl-curated-code)，抽查样本与任务描述一致；一个项目也可能包含多种语言。
 
 评分方式是test脚本进行验证，所有验证都通过得1分，否则0分。[每个容器的配置](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/code/mini-bash.yaml)为：
 
