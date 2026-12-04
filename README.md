@@ -20,7 +20,14 @@ code共2.6k条，其中feature和bugfix任务各占50%，所涉及的项目占�
 | Julia | 4 | 0.15% |
 | Kotlin | 3 | 0.11% |
 | **合计** | **2,698** | **约 100%** |
-评分方式是test脚本进行验证，所有验证都通过得1分，否则0分
+
+评分方式是test脚本进行验证，所有验证都通过得1分，否则0分。每个容器的配置为
+  cpu_request: "0.5"
+  memory_request: "1Gi"
+  cpu_limit: "4"
+  memory_limit: "8Gi"
+storage平均为3.1 GB, 最大为13.72 GB, 总共为6.68 TB
+https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/code/mini-bash.yaml
 
 ## general
 general共989条，其中模拟业务中的知识工作925条，知识工作涉及领域如下：
@@ -44,7 +51,8 @@ general共989条，其中模拟业务中的知识工作925条，知识工作涉�
 | 农业合作社 | 7 |
 | **合计** | **925** |
 
-知识任务的docker来自同一个image,storage为0.88GB，对于每个知识任务，  cpu_request: '2' ; memory_request: 8Gi
+知识任务的docker来自同一个image,storage为0.88GB,  cpu_request: '2' ; memory_request: 8Gi
+
 
 终端环境任务占64条，终端任务类别如下：
 | 原始类别 | 数量 |
