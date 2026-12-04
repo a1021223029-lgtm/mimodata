@@ -1,33 +1,36 @@
 # mimodata
 MIMOv2.6-rl-oss有五个subset，接下来对它们进行拆解
 ## code
-当前版本的code共2,602条。以下feature/bugfix和语言数据来自第三方整理的旧版2,698条：feature和bugfix为预测标签，约各占50%；语言根据测试文件推断，并非项目唯一的开发语言。
+code共2,602条，其中预测为feature的任务1,300条，bugfix任务1,302条，约各占50%。以下语言根据测试文件推断：
 | prog_language | 数量 | 占比 |
 |---|---:|---:|
-| Python | 1,178 | 43.66% |
-| Go | 721 | 26.72% |
-| JavaScript | 388 | 14.38% |
-| TypeScript | 166 | 6.15% |
-| Shell | 72 | 2.67% |
-| Other | 63 | 2.34% |
-| Ruby | 25 | 0.93% |
-| PHP | 23 | 0.85% |
-| Java | 22 | 0.82% |
-| C++ | 13 | 0.48% |
-| C | 7 | 0.26% |
-| Rust | 7 | 0.26% |
-| Scala | 6 | 0.22% |
+| Python | 1,159 | 44.54% |
+| Go | 677 | 26.02% |
+| JavaScript | 382 | 14.68% |
+| TypeScript | 166 | 6.38% |
+| Shell | 63 | 2.42% |
+| Other | 60 | 2.31% |
+| PHP | 23 | 0.88% |
+| Ruby | 22 | 0.85% |
+| Java | 18 | 0.69% |
+| C++ | 12 | 0.46% |
+| C | 7 | 0.27% |
+| Scala | 5 | 0.19% |
 | Julia | 4 | 0.15% |
-| Kotlin | 3 | 0.11% |
-| **合计** | **2,698** | **约 100%** |
+| Kotlin | 2 | 0.08% |
+| Rust | 2 | 0.08% |
+| **合计** | **2,602** | **约 100%** |
 
-评分方式是test脚本进行验证，所有验证都通过得1分，否则0分。每个容器的配置为
-  cpu_request: "0.5"
-  memory_request: "1Gi"
-  cpu_limit: "4"
-  memory_limit: "8Gi"
-旧版镜像的压缩大小中位数为3.1 GB，最大为13.72 GB，逐镜像相加为6.68 TB；当前版2,602个镜像的压缩大小中位数约2.95 GB，逐镜像相加约5.76 TB。
-https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/code/mini-bash.yaml
+评分方式是test脚本进行验证，所有验证都通过得1分，否则0分。[每个容器的配置](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/config/agent/code/mini-bash.yaml)为：
+
+```yaml
+cpu_request: "0.5"
+memory_request: "1Gi"
+cpu_limit: "4"
+memory_limit: "8Gi"
+```
+
+2,602个镜像的压缩大小中位数约2.95 GB，最大约12.13 GB，逐镜像相加约5.76 TB。
 
 ## general
 general共989条，其中模拟业务中的知识工作925条，知识工作涉及领域如下：
