@@ -36,12 +36,34 @@ memory_limit: "8Gi"
 
 ### Code任务的Reward Hacking防护
 
-Reward hacking指Agent没有真正完成任务，却利用环境或评分流程获得高分。Code任务的防护贯穿环境启动和评分过程：
+Reward hacking可以理解为Agent没有完成任务，但通过利用环境或评分规则拿到高分。小米对Code任务主要做了以下处理：
 
-1. **启动环境，清理Git历史**：记录任务的起始版本，清理Git远程配置、不符合条件的引用、部分操作日志和不可达对象，并检查清理结果，减少Agent从后续修复提交获取答案的机会。起始版本及符合条件的祖先历史可以保留。[启动流程](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L102-L107)；[Git清理代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L139-L170)。
-2. **清理环境残留**：示例配置开启`anti_hack_cleanup`，清理指定临时补丁、测试日志、部分构建产物及缓存，减少构建环境中遗留的信息泄露。该开关是否开启取决于实际配置。[示例配置](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)；[清理入口](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L666-L679)；[清理文件](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)。
-3. **Agent执行期间，可选拦截工具调用**：`AntiHackGuard`可按规则拦截部分获取远程代码、读取隐藏测试等操作。该拦截器默认关闭，需单独启用。[拦截代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L275-L308)；[默认配置](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L199-L205)。
-4. **评分时注入隐藏测试**：Agent完成任务后，评分器重置测试补丁涉及的路径、应用隐藏测试补丁并执行测试；测试命令退出码为0得1分，否则得0分。隐藏测试和测试脚本在评分时才注入，以减少Agent提前读取的机会。重置主要是为确保补丁可靠应用，只针对补丁涉及的路径。[测试补丁说明](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L20-L32)；[评分流程](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L217-L257)。
+1. **清理Git历史**：启动任务时，先记录项目的初始版本，再清理不符合条件的Git引用、远程仓库配置和操作日志，最后检查清理结果。这样可以减少Agent从Git历史中找到后续修复代码的可能。
+
+   [环境启动代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L102-L107)如下，具体清理命令在[这里](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L139-L170)：
+
+   ```python
+   def _setup_dataset_specific(self) -> None:
+       self.git_add_safe_directory()
+       self._ensure_work_tree()
+       self._base_ref = self._capture_base_ref()
+       self._purge_git_history()
+       self._assert_history_truncated()
+   ```
+
+2. **清理环境残留**：启动时清理指定的临时补丁、测试日志、构建文件和缓存，避免Agent从这些残留文件中获得线索。小米提供的Code示例配置开启了`anti_hack_cleanup`，实际运行时是否执行取决于配置。
+
+   [清理入口代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L666-L679)中的三步如下；具体清理路径可以看[这里](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)，开关配置在[这里](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)：
+
+   ```python
+   self._purge_build_residue()
+   self._purge_build_artifacts()
+   self._purge_global_caches()
+   ```
+
+3. **可选的工具调用拦截**：`AntiHackGuard`可以按规则拦截部分获取远程代码、读取隐藏测试等操作。该功能默认关闭，需要单独启用。[拦截代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L275-L308)；[默认配置](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L199-L205)。
+
+4. **评分时再注入隐藏测试**：Agent完成任务后，评分器先重置测试补丁涉及的文件，再应用隐藏测试并运行测试。测试命令退出码为0得1分，否则得0分。隐藏测试不在Agent做题时提前注入，减少被读取的机会。[测试补丁说明](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L20-L32)；[评分流程](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L217-L257)。
 
 ## general
 general共989条，其中模拟业务中的知识工作925条，知识工作涉及领域如下：
