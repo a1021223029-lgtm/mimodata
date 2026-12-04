@@ -34,6 +34,15 @@ memory_limit: "8Gi"
 
 2,602个镜像的压缩大小中位数约2.95 GB，最大约12.13 GB，逐镜像相加约5.76 TB。
 
+### Code任务的Reward Hacking防护
+
+Reward hacking指Agent没有真正完成任务，却利用环境或评分流程获得高分。Code任务的防护贯穿环境启动和评分过程：
+
+1. **启动环境，清理Git历史**：记录任务的起始版本，清理Git远程配置、不符合条件的引用、部分操作日志和不可达对象，并检查清理结果，减少Agent从后续修复提交获取答案的机会。起始版本及符合条件的祖先历史可以保留。[启动流程](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L102-L107)；[Git清理代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L139-L170)。
+2. **清理环境残留**：示例配置开启`anti_hack_cleanup`，清理指定临时补丁、测试日志、部分构建产物及缓存，减少构建环境中遗留的信息泄露。该开关是否开启取决于实际配置。[示例配置](https://github.com/XiaomiMiMo/verl/blob/79090e58195e80a9cfe251c95ae7a78a2132b6e2/config/agent/code/mini-bash.yaml#L31)；[清理入口](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L666-L679)；[清理文件](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/base.py#L555-L578)。
+3. **Agent执行期间，可选拦截工具调用**：`AntiHackGuard`可按规则拦截部分获取远程代码、读取隐藏测试等操作。该拦截器默认关闭，需单独启用。[拦截代码](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L275-L308)；[默认配置](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/agents/antihack.py#L199-L205)。
+4. **评分时注入隐藏测试**：Agent完成任务后，评分器重置测试补丁涉及的路径、应用隐藏测试补丁并执行测试；测试命令退出码为0得1分，否则得0分。隐藏测试和测试脚本在评分时才注入，以减少Agent提前读取的机会。重置主要是为确保补丁可靠应用，只针对补丁涉及的路径。[测试补丁说明](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L20-L32)；[评分流程](https://github.com/XiaomiMiMo/mimoagent/blob/c3df8469f250b15e7906487a6d52be4c1827a509/src/mimoagent/environments/datasets/opensource_code.py#L217-L257)。
+
 ## general
 general共989条，其中模拟业务中的知识工作925条，知识工作涉及领域如下：
 | ID 领域 | 数量 |
