@@ -108,7 +108,7 @@ webdev共2,093条，任务是根据文字需求开发网页，生成可运行的
 
 ## music
 
-music共1,000条，使用ABC记谱法的音乐创作提示，由规则评分器检查生成的曲谱能否转为MIDI，并根据音乐特征与参考分布的接近程度评分。[评分代码](https://github.com/XiaomiMiMo/verl/blob/mimo-oss/recipes/design/music/scorer/pipeline.py)
+music共1,000条，使用ABC记谱法的音乐创作提示，由规则评分器检查生成的曲谱能否转为MIDI，并根据音乐特征与参考分布的接近程度评分。music任务无docker image，不执行工具调用，非agenticrl任务
 
 ## 数据集应用时需要注意
 
