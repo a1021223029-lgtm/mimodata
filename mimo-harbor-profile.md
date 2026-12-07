@@ -138,3 +138,15 @@ The published DSV4 recipe uses a MiMo snapshot with **2,762 Code and Terminal ta
 [DSV4 recipe](https://github.com/verl-project/uni-agent/tree/dsv4f_recipe/examples/dsv4_rl)
 
 The Git cleanup observation above comes from one Harbor 1.3.0 Code sample. The underlying images were not tested for remaining Git objects.
+
+
+## Training, validation, and evaluation across labs
+
+| Lab / model | Training data | Validation data | Evaluation benchmarks |
+| --- | --- | --- | --- |
+| **Xiaomi MiMo V2.6** | MiMo SWE and Cyber tasks for the 9B GRPO experiments. [SWE training data](https://huggingface.co/datasets/XiaomiMiMo/MiMo-V2.6-RL-oss/resolve/main/code.parquet) | DeepSWE v1.1 for Pro and Flash. | **SWE:** DeepSWE v1.1, ProgramBench, SWE-bench Verified, SWE-bench Pro, and internal MiMo Code Bench. <br> **Terminal:** Terminal-Bench. <br> **Cyber:** CyberGym, ExploitGym, ExploitBench, SEC Bench Pro, and internal MiMo Cyber Bench. [Technical report](https://arxiv.org/html/2610.11959v1) |
+| **Alibaba Logics** | [Logics-SWE-Env-2.5K](https://huggingface.co/datasets/Logics-MLLM/Logics-SWE-Env-2.5K) | Pro-618 for checkpoint selection. | **SWE:** SWE-bench Pro Public v2, HARD-51, and SWE-bench Multilingual. [Paper](https://arxiv.org/html/2609.23377v2) |
+| **DeepSeek V4.1-Flash / 1017** | — | — | **SWE (1017):** DeepSWE v1.1, NL2Repo-Bench, and ProgramBench. <br> **Terminal (1017):** Terminal-Bench. [1017 model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) <br> **Cyber (V4.1-Flash):** CyberGym and SEC-Bench Pro. [V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) |
+| **MiniMax M4** | — | — | **SWE:** FrontierCode-AA, FrontierSWE, SWE-Marathon, SWE-sweep, and internal Code++. <br> **Terminal:** Terminal-Bench and Terminal-Bench-Science. <br> **Cyber:** Internal code-audit evaluation. [Technical report](https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf) · [Terminal evaluation](https://www.minimax.io/blog/m4) |
+
+A dash indicates that this summary has no cited dataset for that use.
