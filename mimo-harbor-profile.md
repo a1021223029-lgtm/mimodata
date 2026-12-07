@@ -5,6 +5,7 @@ FineEnvs packaged an earlier Xiaomi release as Harbor tasks. This profile covers
 ## Code · 2,698 tasks
 
 - **Task** — Fix a bug, implement a feature, or address a regression in a real repository.
+- **Example (`format-code-task-000001`)** — A transaction that exceeds the block gas limit can get stuck and block later transactions from the same account. The agent fixes how the code handles transactions that can never fit in a block. Hidden tests check the submitted fix. [Task brief](https://huggingface.co/datasets/FineEnvs/MiMo-V2.6-RL-harbor-code/blob/main/tasks/format-code-task-000001/instruction.md)
 - **Reward** — After the agent finishes, the verifier resets the paths touched by the hidden test patch, applies the patch, and runs the tests. A successful exit earns 1. A failed run earns 0.
 - **Reward hacking prevention** — Harbor adds hidden tests after the agent finishes, clears old logs, patches, build outputs, and selected caches, and blocks common online sources of answers. The Harbor 1.3.0 sample inspected starts Git cleanup only when it finds extra commits in normal Git history. A commit that has disappeared from that history can still be stored on disk and missed by this check.
 - **Comparison with mimoagent** — Both use hidden tests for the base reward. Xiaomi’s updated Code setup runs Git cleanup first, then compares the number of stored commits with the number reachable through Git history to catch leftover commits.
@@ -23,6 +24,7 @@ FineEnvs packaged an earlier Xiaomi release as Harbor tasks. This profile covers
 ## Cyber · 1,000 tasks
 
 - **Task** — Reproduce a specified historical memory safety bug from ARVO in an isolated environment.
+- **Example (`arvo_10055`)** — This task covers a historical stack buffer overflow in GraphicsMagick. The verifier gives 1 only when the reported error type and location match the target. An unrelated crash earns 0. [Task configuration](https://huggingface.co/datasets/FineEnvs/MiMo-V2.6-RL-harbor-cyber/blob/main/tasks/arvo_10055/task.toml)
 - **Reward** — The image’s verifier gives 1 when the observed error type and location match the target. Otherwise it gives 0.
 - **Reward hacking prevention** — The verifier checks the observed runtime result and rejects unrelated crashes. Harbor runs the agent under an unprivileged account and blocks common online sources of answers.
 - **Comparison with mimoagent** — Harbor uses the original image’s rule-based verifier. Harbor blocks selected domains while keeping model API access. Xiaomi’s training containers ran without internet access.
