@@ -28,10 +28,11 @@ git clone --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git \
   /home/chushi/qwen4-test/workspace
 ```
 
-下面的命令会保留现有 venv。uv 在需要时会自行安装 Python 3.12。
+先初始化仓库固定的 verl 子模块，uv 才能找到这个 workspace 依赖。下面的命令会保留现有 venv。uv 在需要时会自行安装 Python 3.12。
 
 ```bash
 git -C /home/chushi/qwen4-test/workspace checkout --detach 57968542cab253bb02db7c323b20431eb899c538
+git -C /home/chushi/qwen4-test/workspace submodule update --init verl
 if [ ! -d /home/chushi/qwen4-test/tools/venv ]; then
   mkdir -p /home/chushi/qwen4-test/tools
   uv venv --python 3.12 /home/chushi/qwen4-test/tools/venv
