@@ -94,15 +94,15 @@ curl -fsS http://127.0.0.1:8000/health && echo "vLLM ready"
 
 ```bash
 uv tool run --from huggingface_hub hf download \
-  dyyyyyyyy/mimo-v26-rl-oss-code-terminal-harbor \
-  --repo-type dataset --revision 5c2daf06daf877894547b49ad06203dfa0e0be64 \
-  --include 'tasks/candidate-0036-software-data-engineering/**' \
+  FineEnvs/MiMo-V2.6-RL-harbor-cyber \
+  --repo-type dataset --revision 0e0aa5a85248f340f23e890321dc416ec1dec583 \
+  --include 'tasks/arvo_10055/**' \
   --local-dir /home/chushi/qwen4-test/data
 
 cd /home/chushi/qwen4-test/workspace
 python /home/chushi/qwen4-test/workspace/examples/dsv4_rl/prepare_data.py \
   --task-name mimo --task-root /home/chushi/qwen4-test/data/tasks \
-  --output /home/chushi/qwen4-test/terminal.parquet
+  --output /home/chushi/qwen4-test/cyber.parquet
 
 python -c 'import pyarrow.parquet as p; n = p.ParquetFile("/home/chushi/qwen4-test/terminal.parquet").metadata.num_rows; assert n == 1, n; print(n)'
 ```
