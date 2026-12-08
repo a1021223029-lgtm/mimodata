@@ -40,10 +40,12 @@ python3 collect_results.py "$LOG_DIR" \
 
 ### 1. 创建推理容器
 
-把 `MODEL_DIR` 换成宿主机上实际的模型目录，该目录应包含 `config.json`。如需下载权重，先在终端设置好 MODEL_DIR，再运行 `uv tool run --from huggingface_hub hf download Qwen/Qwen4-35B-A3B --local-dir "$MODEL_DIR"`。
+本例沿用一次实跑的绝对根目录 `/local_nvme/chushi/qwen4-terminal-0036`。换机器时，把开头的 `ROOT` 改成你在新机器上可用的绝对路径。各步骤在同一个 Bash 终端执行，起始目录可以任意。模型目录应包含 `config.json`。如需下载权重，设置好下面的 `MODEL_DIR` 后运行 `uv tool run --from huggingface_hub hf download Qwen/Qwen4-35B-A3B --local-dir "$MODEL_DIR"`。
 
 ```bash
-MODEL_DIR=/absolute/path/to/Qwen4-35B-A3B
+ROOT=/local_nvme/chushi/qwen4-terminal-0036
+WORKSPACE="$ROOT/workspace"
+MODEL_DIR="$ROOT/models/Qwen4-35B-A3B"
 VLLM_IMAGE=vllm/vllm-openai-rocm:qwen4
 SERVE_CONTAINER=qwen4-terminal-serve
 RENDER_NODE="$(find /dev/dri -maxdepth 1 -name 'renderD*' -print -quit)"
@@ -71,10 +73,11 @@ docker inspect --format '{{.State.Status}}' "$SERVE_CONTAINER"
 
 ### 2. 在已有容器里启动 vLLM
 
-在同一个终端执行，保留这个终端查看 vLLM 日志。下面从 Qwen4 的 ROCm 配方改成 TP8 和本地权重路径，并保留 Python 前端。之前使用的镜像开启 Rust 前端时，曾因为缺少 `vllm-rs` 而退出。本例省略 `--monokernel`。
+在已有容器内后台启动 vLLM，后续步骤可继续用同一个终端。下面从 Qwen4 的 ROCm 配方改成 TP8 和本地权重路径，并保留 Python 前端。之前使用的镜像开启 Rust 前端时，曾因为缺少 `vllm-rs` 而退出。本例省略 `--monokernel`。
 
 ```bash
-docker exec -it "$SERVE_CONTAINER" \
+docker exec -d "$SERVE_CONTAINER" \
+  bash -c 'exec "$@" >/tmp/vllm-serve.log 2>&1' bash \
   vllm serve /models/Qwen4-35B-A3B \
   --host 0.0.0.0 --port 8000 \
   --trust-remote-code \
@@ -92,9 +95,9 @@ docker exec -it "$SERVE_CONTAINER" \
 
 模型参数参考 [Qwen4 vLLM 配方](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B)。
 
-### 3. 在另一个终端检查推理服务
+### 3. 检查推理服务
 
-另开一个宿主机终端。先确认健康接口返回成功，再读取实际的模型 ID 并发送一条普通文本请求。以下示例使用未设置 API key 的本地服务。
+模型加载期间，可以用 `docker exec "$SERVE_CONTAINER" tail -n 100 /tmp/vllm-serve.log` 查看日志。等健康接口成功后，再读取模型 ID 并发送一条普通文本请求。以下示例使用未设置 API key 的本地服务。
 
 ```bash
 LOCAL_BASE=http://127.0.0.1:8000
@@ -113,19 +116,26 @@ jq -nc --arg model "$MODEL_ID" \
 
 ### 4. 准备仓库、依赖和样本
 
-在第二个终端进入本 README 所在目录，再执行下列命令。
+首次准备时执行下列命令。任务目录和 Python 环境也放在上面指定的绝对根目录下。
 
 ```bash
-VALIDATION_DIR="$PWD"
-WORK="$PWD/terminal-smoke"
-UNI_AGENT="$WORK/uni-agent"
-mkdir -p "$WORK"
+UNI_AGENT="$WORKSPACE/uni-agent"
+DATA_DIR="$WORKSPACE/data"
+VENV="$ROOT/tools/venv"
+PY="$VENV/bin/python"
+PARQUET="$WORKSPACE/terminal-candidate-0036.parquet"
+TASK_CONFIG="$WORKSPACE/mini-docker.yaml"
 
-git clone --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git "$UNI_AGENT"
+mkdir -p "$WORKSPACE" "$ROOT/tools" "$ROOT/logs"
+if [ ! -d "$UNI_AGENT/.git" ]; then
+  git clone --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git "$UNI_AGENT"
+fi
 git -C "$UNI_AGENT" checkout --detach 57968542cab253bb02db7c323b20431eb899c538
 uv python install 3.12
-uv venv --python 3.12 "$WORK/venv"
-PY="$WORK/venv/bin/python"
+if [ ! -x "$PY" ]; then
+  uv venv --python 3.12 "$VENV"
+fi
+export PATH="$VENV/bin:$PATH"
 uv pip install --python "$PY" torch --index-url https://download.pytorch.org/whl/cpu
 uv pip install --python "$PY" -e "$UNI_AGENT" ray datasets \
   'harbor @ git+https://github.com/harbor-framework/harbor.git@dba6b9de4bd014d0a9d430b6eb85f6a4ed883b35'
@@ -135,20 +145,26 @@ uv tool run --from huggingface_hub hf download \
   --repo-type dataset \
   --revision 5c2daf06daf877894547b49ad06203dfa0e0be64 \
   --include 'tasks/candidate-0036-software-data-engineering/**' \
-  --local-dir "$WORK/terminal"
+  --local-dir "$DATA_DIR"
+
+if [ ! -s "$TASK_CONFIG" ]; then
+  curl -fsSL \
+    'https://raw.githubusercontent.com/a1021223029-lgtm/mimodata/389ec8f8e5cbfb46678ac38e4046f4ebc48a3b45/validation-2026-12-08/mini-terminal.yaml' \
+    -o "$TASK_CONFIG"
+fi
 ```
 
 ### 5. 生成单行 Parquet
 
 ```bash
 cd "$UNI_AGENT"
-"$PY" examples/dsv4_rl/prepare_data.py \
+"$PY" "$UNI_AGENT/examples/dsv4_rl/prepare_data.py" \
   --task-name mimo \
-  --task-root "$WORK/terminal/tasks" \
-  --output "$WORK/terminal.parquet"
+  --task-root "$DATA_DIR/tasks" \
+  --output "$PARQUET"
 
 "$PY" -c 'import sys; import pyarrow.parquet as p; n = p.ParquetFile(sys.argv[1]).metadata.num_rows; assert n == 1, n; print(n)' \
-  "$WORK/terminal.parquet"
+  "$PARQUET"
 ```
 
 ### 6. 让 Harbor 启动任务容器并运行一条任务
@@ -163,14 +179,17 @@ curl -fsS "$BASE/health"
 MODEL_ID="$(curl -fsS "$BASE/v1/models" \
   -H "Authorization: Bearer $API_KEY" | jq -er '.data[0].id')"
 
-NUM_WORKERS=1 "$PY" examples/inference/parallel_infer_api.py \
-  --data-path "$WORK/terminal.parquet" \
-  --task-config "$VALIDATION_DIR/mini-terminal.yaml" \
+RUN_DIR="$ROOT/logs/terminal-candidate-0036-$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$RUN_DIR"
+
+NUM_WORKERS=1 "$PY" "$UNI_AGENT/examples/inference/parallel_infer_api.py" \
+  --data-path "$PARQUET" \
+  --task-config "$TASK_CONFIG" \
   --base-url "$BASE/v1" \
   --model "openai/$MODEL_ID" \
   --limit 1 --concurrency 1 --n 1 \
-  --log-dir "$WORK/logs" \
-  --result-path "$WORK/terminal-result.json"
+  --log-dir "$RUN_DIR/rollouts" \
+  --result-path "$RUN_DIR/terminal-result.json"
 ```
 
 mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal 题也可以改用 [claude-terminal.yaml](claude-terminal.yaml)，模型入口需支持 Claude Code 使用的 Anthropic Messages API。运行前用自己的服务地址和认证设置检查该接口。
@@ -181,8 +200,8 @@ mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal
 
 
 ```bash
-jq '.summary // .' "$WORK/terminal-result.json"
-find "$WORK/logs" -type f -path '*/harbor/result.json' -exec jq '{
+jq '.summary // .' "$RUN_DIR/terminal-result.json"
+find "$RUN_DIR/rollouts" -type f -path '*/harbor/result.json' -exec jq '{
   environment_setup, agent_setup, agent_execution, verifier,
   rewards: .verifier_result.rewards,
   exception_type: .exception_info.exception_type
@@ -194,7 +213,7 @@ find "$WORK/logs" -type f -path '*/harbor/result.json' -exec jq '{
 确认结果已经写出后，如果这个推理容器只为本次测试使用，可以在宿主机停止它：
 
 ```bash
-docker stop qwen4-terminal-serve
+docker stop "$SERVE_CONTAINER"
 ```
 
 [Uni-Agent 数据准备与训练说明](https://github.com/verl-project/uni-agent/blob/dsv4f_recipe/examples/dsv4_rl/README.md)
