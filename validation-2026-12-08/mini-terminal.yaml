@@ -1,0 +1,8 @@
+- name: harbor
+  agent:
+    name: mini-swe-agent
+    timeout_sec: 900
+    kwargs:
+      version: "2.4.6"
+  harbor_env: docker
+  add_model_host_to_allowlist: true

@@ -1,0 +1,17 @@
+{
+  "started_at_utc": "2026-12-08T05:18:35.0000000+00:00",
+  "cutoff_utc": "2026-12-08T07:06:04.0000000+00:00",
+  "elapsed_seconds_at_cutoff": 6449.0,
+  "expected": 1000,
+  "recorded_completed": 296,
+  "remaining_or_missing": 704,
+  "passed": 287,
+  "wrong_answer": 1,
+  "timeout": 8,
+  "error": 0,
+  "unscored": 0,
+  "unreadable_records": 0,
+  "pass_rate_all_completed": 0.9695945945945946,
+  "average_reward_scored_only": 0.9965277777777778,
+  "scored": 288
+}
