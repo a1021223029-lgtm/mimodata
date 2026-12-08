@@ -1,0 +1,28 @@
+{
+  "dataset": "dyyyyyyyy/mimo-v26-rl-oss-code-terminal-harbor",
+  "dataset_revision": "5c2daf06daf877894547b49ad06203dfa0e0be64",
+  "uni_agent_revision": "57968542cab253bb02db7c323b20431eb899c538",
+  "harbor_revision": "dba6b9de4bd014d0a9d430b6eb85f6a4ed883b35",
+  "records": [
+    {
+      "task_id": "candidate-0036-software-data-engineering",
+      "agent": "mini-swe-agent",
+      "agent_version": "2.4.6",
+      "model": "Qwen4-35B-A3B",
+      "model_tensor_parallel_size": 1,
+      "scored": true,
+      "status": "passed",
+      "reward": 1.0
+    },
+    {
+      "task_id": "candidate-0036-software-data-engineering",
+      "agent": "claude-code",
+      "agent_version": "2.1.148",
+      "model": "Qwen4-35B-A3B",
+      "model_tensor_parallel_size": 1,
+      "scored": true,
+      "status": "passed",
+      "reward": 1.0
+    }
+  ]
+}

@@ -103,3 +103,5 @@ mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal
 终端的 inference summary 显示通过、判错、超时或错误及平均 reward。`terminal-result.json` 是推理汇总。每个 `external-*` 目录的 `harbor/result.json` 保存阶段时间和判分；`harbor/agent/trajectory.json` 保存该 Terminal trial 的轨迹。
 
 [Uni-Agent 数据准备与训练说明](https://github.com/verl-project/uni-agent/blob/dsv4f_recipe/examples/dsv4_rl/README.md)
+
+[普通 Terminal 跨机器续跑](TERMINAL-RESUME.md)和[已核对的判分索引](terminal-results-index.json)。
