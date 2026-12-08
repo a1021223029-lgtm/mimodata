@@ -1,0 +1,3 @@
+[submodule "uni-agent"]
+	path = uni-agent
+	url = https://github.com/verl-project/uni-agent.git
