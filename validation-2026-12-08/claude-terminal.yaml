@@ -1,0 +1,8 @@
+- name: harbor
+  agent:
+    name: claude-code
+    timeout_sec: 900
+    kwargs:
+      version: "2.1.148"
+  harbor_env: docker
+  add_model_host_to_allowlist: true

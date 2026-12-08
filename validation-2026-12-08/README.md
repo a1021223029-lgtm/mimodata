@@ -96,6 +96,8 @@ NUM_WORKERS=1 "$PY" examples/inference/parallel_infer_api.py \
   --result-path "$WORK/terminal-result.json"
 ```
 
+mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal 题也可以改用 [claude-terminal.yaml](claude-terminal.yaml)，模型入口需支持 Claude Code 使用的 Anthropic Messages API。运行前用自己的服务地址和认证设置检查该接口。
+
 ### 4. 查看结果
 
 终端的 inference summary 显示通过、判错、超时或错误及平均 reward。`terminal-result.json` 是推理汇总。每个 `external-*` 目录的 `harbor/result.json` 保存阶段时间和判分；`harbor/agent/trajectory.json` 保存该 Terminal trial 的轨迹。
