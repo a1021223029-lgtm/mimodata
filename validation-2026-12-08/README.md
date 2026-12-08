@@ -40,33 +40,28 @@ python3 collect_results.py "$LOG_DIR" \
 
 ### 1. 创建推理容器
 
-本例沿用一次实跑的绝对根目录 `/local_nvme/chushi/qwen4-terminal-0036`。换机器时，把开头的 `ROOT` 改成你在新机器上可用的绝对路径。各步骤在同一个 Bash 终端执行，起始目录可以任意。模型目录应包含 `config.json`。如需下载权重，设置好下面的 `MODEL_DIR` 后运行 `uv tool run --from huggingface_hub hf download Qwen/Qwen4-35B-A3B --local-dir "$MODEL_DIR"`。
+下面直接写出这次实跑的绝对路径。各步骤在同一个 Bash 终端执行。换机器时，把 `/local_nvme/chushi/qwen4-terminal-0036` 统一换成新机器上实际的目录。模型目录应包含 `config.json`。如需下载权重，可运行 `uv tool run --from huggingface_hub hf download Qwen/Qwen4-35B-A3B --local-dir /local_nvme/chushi/qwen4-terminal-0036/models/Qwen4-35B-A3B`。
 
 ```bash
-ROOT=/local_nvme/chushi/qwen4-terminal-0036
-WORKSPACE="$ROOT/workspace"
-MODEL_DIR="$ROOT/models/Qwen4-35B-A3B"
-VLLM_IMAGE=vllm/vllm-openai-rocm:qwen4
-SERVE_CONTAINER=qwen4-terminal-serve
 RENDER_NODE="$(find /dev/dri -maxdepth 1 -name 'renderD*' -print -quit)"
 
-test -s "$MODEL_DIR/config.json"
+test -s "/local_nvme/chushi/qwen4-terminal-0036/models/Qwen4-35B-A3B/config.json"
 test -c /dev/kfd
 test -c "$RENDER_NODE"
 
-docker run -d --name "$SERVE_CONTAINER" \
+docker run -d --name qwen4-terminal-serve \
   --device=/dev/kfd --device=/dev/dri \
   --group-add "$(stat -c '%g' /dev/kfd)" \
   --group-add "$(stat -c '%g' "$RENDER_NODE")" \
   --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
   --ipc=host -p 8000:8000 \
-  -v "$MODEL_DIR:/models/Qwen4-35B-A3B:ro" \
+  -v "/local_nvme/chushi/qwen4-terminal-0036/models/Qwen4-35B-A3B:/models/Qwen4-35B-A3B:ro" \
   -e VLLM_ROCM_USE_AITER=1 \
   -e VLLM_USE_RUST_FRONTEND=0 \
   --entrypoint /bin/bash \
-  "$VLLM_IMAGE" -c 'exec sleep infinity'
+  vllm/vllm-openai-rocm:qwen4 -c 'exec sleep infinity'
 
-docker inspect --format '{{.State.Status}}' "$SERVE_CONTAINER"
+docker inspect --format '{{.State.Status}}' qwen4-terminal-serve
 ```
 
 此时只创建了容器并挂载 GPU 和本地权重。ROCm 设备和共享内存参数参考 [vLLM Docker 部署文档](https://docs.vllm.ai/en/stable/deployment/docker/)。
@@ -76,7 +71,7 @@ docker inspect --format '{{.State.Status}}' "$SERVE_CONTAINER"
 在已有容器内后台启动 vLLM，后续步骤可继续用同一个终端。下面从 Qwen4 的 ROCm 配方改成 TP8 和本地权重路径，并保留 Python 前端。之前使用的镜像开启 Rust 前端时，曾因为缺少 `vllm-rs` 而退出。本例省略 `--monokernel`。
 
 ```bash
-docker exec -d "$SERVE_CONTAINER" \
+docker exec -d qwen4-terminal-serve \
   bash -c 'exec "$@" >/tmp/vllm-serve.log 2>&1' bash \
   vllm serve /models/Qwen4-35B-A3B \
   --host 0.0.0.0 --port 8000 \
@@ -97,7 +92,7 @@ docker exec -d "$SERVE_CONTAINER" \
 
 ### 3. 检查推理服务
 
-模型加载期间，可以用 `docker exec "$SERVE_CONTAINER" tail -n 100 /tmp/vllm-serve.log` 查看日志。等健康接口成功后，再读取模型 ID 并发送一条普通文本请求。以下示例使用未设置 API key 的本地服务。
+模型加载期间，可以用 `docker exec qwen4-terminal-serve tail -n 100 /tmp/vllm-serve.log` 查看日志。等健康接口成功后，再读取模型 ID 并发送一条普通文本请求。以下示例使用未设置 API key 的本地服务。
 
 ```bash
 LOCAL_BASE=http://127.0.0.1:8000
@@ -116,28 +111,22 @@ jq -nc --arg model "$MODEL_ID" \
 
 ### 4. 准备仓库、依赖和样本
 
-首次准备时执行下列命令。任务目录和 Python 环境也放在上面指定的绝对根目录下。
+首次准备时执行下列命令。仓库、数据目录和 Python 环境都直接使用绝对路径。
 
 ```bash
-UNI_AGENT="$WORKSPACE/uni-agent"
-DATA_DIR="$WORKSPACE/data"
-VENV="$ROOT/tools/venv"
-PY="$VENV/bin/python"
-PARQUET="$WORKSPACE/terminal-candidate-0036.parquet"
-TASK_CONFIG="$WORKSPACE/mini-docker.yaml"
-
-mkdir -p "$WORKSPACE" "$ROOT/tools" "$ROOT/logs"
-if [ ! -d "$UNI_AGENT/.git" ]; then
-  git clone --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git "$UNI_AGENT"
+mkdir -p "/local_nvme/chushi/qwen4-terminal-0036/workspace" "/local_nvme/chushi/qwen4-terminal-0036/tools" "/local_nvme/chushi/qwen4-terminal-0036/logs"
+if [ ! -d "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent/.git" ]; then
+  git clone --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent"
 fi
-git -C "$UNI_AGENT" checkout --detach 57968542cab253bb02db7c323b20431eb899c538
+git -C "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent" checkout --detach 57968542cab253bb02db7c323b20431eb899c538
 uv python install 3.12
-if [ ! -x "$PY" ]; then
-  uv venv --python 3.12 "$VENV"
+if [ ! -x "/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin/python" ]; then
+  uv venv --python 3.12 "/local_nvme/chushi/qwen4-terminal-0036/tools/venv"
 fi
-export PATH="$VENV/bin:$PATH"
-uv pip install --python "$PY" torch --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python "$PY" -e "$UNI_AGENT" ray datasets \
+export PATH="/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin:$PATH"
+uv pip install --python "/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin/python" torch --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python "/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin/python" \
+  -e "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent" ray datasets \
   'harbor @ git+https://github.com/harbor-framework/harbor.git@dba6b9de4bd014d0a9d430b6eb85f6a4ed883b35'
 
 uv tool run --from huggingface_hub hf download \
@@ -145,26 +134,27 @@ uv tool run --from huggingface_hub hf download \
   --repo-type dataset \
   --revision 5c2daf06daf877894547b49ad06203dfa0e0be64 \
   --include 'tasks/candidate-0036-software-data-engineering/**' \
-  --local-dir "$DATA_DIR"
+  --local-dir "/local_nvme/chushi/qwen4-terminal-0036/workspace/data"
 
-if [ ! -s "$TASK_CONFIG" ]; then
+if [ ! -s "/local_nvme/chushi/qwen4-terminal-0036/workspace/mini-docker.yaml" ]; then
   curl -fsSL \
     'https://raw.githubusercontent.com/a1021223029-lgtm/mimodata/389ec8f8e5cbfb46678ac38e4046f4ebc48a3b45/validation-2026-12-08/mini-terminal.yaml' \
-    -o "$TASK_CONFIG"
+    -o "/local_nvme/chushi/qwen4-terminal-0036/workspace/mini-docker.yaml"
 fi
 ```
 
 ### 5. 生成单行 Parquet
 
 ```bash
-cd "$UNI_AGENT"
-"$PY" "$UNI_AGENT/examples/dsv4_rl/prepare_data.py" \
+cd "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent"
+"/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin/python" \
+  "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent/examples/dsv4_rl/prepare_data.py" \
   --task-name mimo \
-  --task-root "$DATA_DIR/tasks" \
-  --output "$PARQUET"
+  --task-root "/local_nvme/chushi/qwen4-terminal-0036/workspace/data/tasks" \
+  --output "/local_nvme/chushi/qwen4-terminal-0036/workspace/terminal-candidate-0036.parquet"
 
-"$PY" -c 'import sys; import pyarrow.parquet as p; n = p.ParquetFile(sys.argv[1]).metadata.num_rows; assert n == 1, n; print(n)' \
-  "$PARQUET"
+"/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin/python" -c 'import sys; import pyarrow.parquet as p; n = p.ParquetFile(sys.argv[1]).metadata.num_rows; assert n == 1, n; print(n)' \
+  "/local_nvme/chushi/qwen4-terminal-0036/workspace/terminal-candidate-0036.parquet"
 ```
 
 ### 6. 让 Harbor 启动任务容器并运行一条任务
@@ -179,17 +169,17 @@ curl -fsS "$BASE/health"
 MODEL_ID="$(curl -fsS "$BASE/v1/models" \
   -H "Authorization: Bearer $API_KEY" | jq -er '.data[0].id')"
 
-RUN_DIR="$ROOT/logs/terminal-candidate-0036-$(date +%Y%m%d-%H%M%S)"
-mkdir -p "$RUN_DIR"
+mkdir -p /local_nvme/chushi/qwen4-terminal-0036/logs/terminal-candidate-0036-readme
 
-NUM_WORKERS=1 "$PY" "$UNI_AGENT/examples/inference/parallel_infer_api.py" \
-  --data-path "$PARQUET" \
-  --task-config "$TASK_CONFIG" \
+NUM_WORKERS=1 "/local_nvme/chushi/qwen4-terminal-0036/tools/venv/bin/python" \
+  "/local_nvme/chushi/qwen4-terminal-0036/workspace/uni-agent/examples/inference/parallel_infer_api.py" \
+  --data-path "/local_nvme/chushi/qwen4-terminal-0036/workspace/terminal-candidate-0036.parquet" \
+  --task-config "/local_nvme/chushi/qwen4-terminal-0036/workspace/mini-docker.yaml" \
   --base-url "$BASE/v1" \
   --model "openai/$MODEL_ID" \
   --limit 1 --concurrency 1 --n 1 \
-  --log-dir "$RUN_DIR/rollouts" \
-  --result-path "$RUN_DIR/terminal-result.json"
+  --log-dir "/local_nvme/chushi/qwen4-terminal-0036/logs/terminal-candidate-0036-readme/rollouts" \
+  --result-path "/local_nvme/chushi/qwen4-terminal-0036/logs/terminal-candidate-0036-readme/terminal-result.json"
 ```
 
 mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal 题也可以改用 [claude-terminal.yaml](claude-terminal.yaml)，模型入口需支持 Claude Code 使用的 Anthropic Messages API。运行前用自己的服务地址和认证设置检查该接口。
@@ -200,8 +190,8 @@ mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal
 
 
 ```bash
-jq '.summary // .' "$RUN_DIR/terminal-result.json"
-find "$RUN_DIR/rollouts" -type f -path '*/harbor/result.json' -exec jq '{
+jq '.summary // .' "/local_nvme/chushi/qwen4-terminal-0036/logs/terminal-candidate-0036-readme/terminal-result.json"
+find "/local_nvme/chushi/qwen4-terminal-0036/logs/terminal-candidate-0036-readme/rollouts" -type f -path '*/harbor/result.json' -exec jq '{
   environment_setup, agent_setup, agent_execution, verifier,
   rewards: .verifier_result.rewards,
   exception_type: .exception_info.exception_type
@@ -213,7 +203,7 @@ find "$RUN_DIR/rollouts" -type f -path '*/harbor/result.json' -exec jq '{
 确认结果已经写出后，如果这个推理容器只为本次测试使用，可以在宿主机停止它：
 
 ```bash
-docker stop "$SERVE_CONTAINER"
+docker stop qwen4-terminal-serve
 ```
 
 [Uni-Agent 数据准备与训练说明](https://github.com/verl-project/uni-agent/blob/dsv4f_recipe/examples/dsv4_rl/README.md)
