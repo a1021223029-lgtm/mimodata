@@ -36,9 +36,84 @@ python3 collect_results.py "$LOG_DIR" \
 
 以下示例只下载 `candidate-0036-software-data-engineering`。这是一个 Snakemake 工作流修复任务。此前在本地 Qwen4 上，mini-swe-agent 和 Claude Code 都取得了 1.0 reward。
 
-### 1. 准备仓库、依赖和样本
+以下命令在 GPU 宿主机的 Bash 中运行。推理示例使用 AMD MI355X、TP8 和本地 Qwen4-35B-A3B 权重，需要 8 张可用 GPU。Docker、uv、git、curl 和 jq 应已安装。
 
-在当前目录执行。需要 Docker、uv、git、curl 和 jq，以及一套可从宿主机和任务容器访问的本地推理服务。
+### 1. 创建推理容器
+
+把 `MODEL_DIR` 换成宿主机上实际的模型目录，该目录应包含 `config.json`。如需下载权重，先在终端设置好 MODEL_DIR，再运行 `uv tool run --from huggingface_hub hf download Qwen/Qwen4-35B-A3B --local-dir "$MODEL_DIR"`。
+
+```bash
+MODEL_DIR=/absolute/path/to/Qwen4-35B-A3B
+VLLM_IMAGE=vllm/vllm-openai-rocm:qwen4
+SERVE_CONTAINER=qwen4-terminal-serve
+RENDER_NODE="$(find /dev/dri -maxdepth 1 -name 'renderD*' -print -quit)"
+
+test -s "$MODEL_DIR/config.json"
+test -c /dev/kfd
+test -c "$RENDER_NODE"
+
+docker run -d --name "$SERVE_CONTAINER" \
+  --device=/dev/kfd --device=/dev/dri \
+  --group-add "$(stat -c '%g' /dev/kfd)" \
+  --group-add "$(stat -c '%g' "$RENDER_NODE")" \
+  --cap-add=SYS_PTRACE --security-opt seccomp=unconfined \
+  --ipc=host -p 8000:8000 \
+  -v "$MODEL_DIR:/models/Qwen4-35B-A3B:ro" \
+  -e VLLM_ROCM_USE_AITER=1 \
+  -e VLLM_USE_RUST_FRONTEND=0 \
+  --entrypoint /bin/bash \
+  "$VLLM_IMAGE" -c 'exec sleep infinity'
+
+docker inspect --format '{{.State.Status}}' "$SERVE_CONTAINER"
+```
+
+此时只创建了容器并挂载 GPU 和本地权重。ROCm 设备和共享内存参数参考 [vLLM Docker 部署文档](https://docs.vllm.ai/en/stable/deployment/docker/)。
+
+### 2. 在已有容器里启动 vLLM
+
+在同一个终端执行，保留这个终端查看 vLLM 日志。下面从 Qwen4 的 ROCm 配方改成 TP8 和本地权重路径，并保留 Python 前端。之前使用的镜像开启 Rust 前端时，曾因为缺少 `vllm-rs` 而退出。本例省略 `--monokernel`。
+
+```bash
+docker exec -it "$SERVE_CONTAINER" \
+  vllm serve /models/Qwen4-35B-A3B \
+  --host 0.0.0.0 --port 8000 \
+  --trust-remote-code \
+  --enable-prefix-caching \
+  --tensor-parallel-size 8 \
+  --distributed-executor-backend mp \
+  --max-model-len auto \
+  --quantization mxfp4 \
+  --quantization-config '{"linear":{"activation":null,"weight":null}}' \
+  --enable-auto-tool-choice \
+  --tool-call-parser qwen4 \
+  --reasoning-parser qwen4 \
+  --speculative-config '{"method":"mtp","num_speculative_tokens":3,"index_share_for_mtp_iteration":true,"draft_lm_head_quantization":"fp8"}'
+```
+
+模型参数参考 [Qwen4 vLLM 配方](https://recipes.vllm.ai/Qwen/Qwen4-35B-A3B)。
+
+### 3. 在另一个终端检查推理服务
+
+另开一个宿主机终端。先确认健康接口返回成功，再读取实际的模型 ID 并发送一条普通文本请求。以下示例使用未设置 API key 的本地服务。
+
+```bash
+LOCAL_BASE=http://127.0.0.1:8000
+export API_KEY=EMPTY
+curl -fsS "$LOCAL_BASE/health"
+MODEL_ID="$(curl -fsS "$LOCAL_BASE/v1/models" \
+  -H "Authorization: Bearer $API_KEY" | jq -er '.data[0].id')"
+
+jq -nc --arg model "$MODEL_ID" \
+  '{model: $model, messages: [{role: "user", content: "Reply with OK."}], max_tokens: 64}' \
+  | curl -fsS "$LOCAL_BASE/v1/chat/completions" \
+      -H "Authorization: Bearer $API_KEY" \
+      -H 'Content-Type: application/json' \
+      --data-binary @-
+```
+
+### 4. 准备仓库、依赖和样本
+
+在第二个终端进入本 README 所在目录，再执行下列命令。
 
 ```bash
 VALIDATION_DIR="$PWD"
@@ -63,7 +138,7 @@ uv tool run --from huggingface_hub hf download \
   --local-dir "$WORK/terminal"
 ```
 
-### 2. 生成单行 Parquet
+### 5. 生成单行 Parquet
 
 ```bash
 cd "$UNI_AGENT"
@@ -76,13 +151,13 @@ cd "$UNI_AGENT"
   "$WORK/terminal.parquet"
 ```
 
-### 3. 连接现有推理服务并运行一条任务
+### 6. 让 Harbor 启动任务容器并运行一条任务
 
-把 BASE 换成服务地址。服务启用了认证时，使用其实际 API key。Harbor 负责创建和清理本条任务的 Docker 容器。
+把 BASE 换成任务容器也能访问的服务地址。同一台机器上的 Docker bridge 网关可以从下面的命令读取。Harbor 会用 `mini-terminal.yaml` 为该题创建和清理独立的任务容器，推理容器继续为任务提供模型接口。
 
 ```bash
-BASE=http://172.17.0.1:8000
-export API_KEY=EMPTY
+BRIDGE_GATEWAY="$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')"
+BASE="http://$BRIDGE_GATEWAY:8000"
 export RAY_ENABLE_UV_RUN_RUNTIME_ENV=0
 curl -fsS "$BASE/health"
 MODEL_ID="$(curl -fsS "$BASE/v1/models" \
@@ -100,9 +175,27 @@ NUM_WORKERS=1 "$PY" examples/inference/parallel_infer_api.py \
 
 mini-swe-agent 使用 [mini-terminal.yaml](mini-terminal.yaml)。普通 Terminal 题也可以改用 [claude-terminal.yaml](claude-terminal.yaml)，模型入口需支持 Claude Code 使用的 Anthropic Messages API。运行前用自己的服务地址和认证设置检查该接口。
 
-### 4. 查看结果
+### 7. 查看结果
 
 终端的 inference summary 显示通过、判错、超时或错误及平均 reward。`terminal-result.json` 是推理汇总。每个 `external-*` 目录的 `harbor/result.json` 保存阶段时间和判分；`harbor/agent/trajectory.json` 保存该 Terminal trial 的轨迹。
+
+
+```bash
+jq '.summary // .' "$WORK/terminal-result.json"
+find "$WORK/logs" -type f -path '*/harbor/result.json' -exec jq '{
+  environment_setup, agent_setup, agent_execution, verifier,
+  rewards: .verifier_result.rewards,
+  exception_type: .exception_info.exception_type
+}' {} \;
+```
+
+### 8. 结束本次测试
+
+确认结果已经写出后，如果这个推理容器只为本次测试使用，可以在宿主机停止它：
+
+```bash
+docker stop qwen4-terminal-serve
+```
 
 [Uni-Agent 数据准备与训练说明](https://github.com/verl-project/uni-agent/blob/dsv4f_recipe/examples/dsv4_rl/README.md)
 
