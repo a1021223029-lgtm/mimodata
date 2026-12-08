@@ -2,36 +2,48 @@
 
 这个例子跑普通修复题 `candidate-0036-software-data-engineering`。仓库克隆在 `/home/chushi/qwen4-test/workspace`，后续命令都用这个目录。下面的 TP8 推理配置适用于有 8 张可用 MI355X 的宿主机。
 
-## 1. 安装 uv，准备 Uni-Agent 环境
+## 1. 先检查已有的 Python 环境
 
-如果刚遇到 `uv: command not found`，先执行这三行。用同一个 Bash 终端继续后面的步骤。
+如果已经建过 venv，先执行这两行。检查通过后，已有可用 vLLM 服务就直接到第 4 步；需要启动服务就从第 2 步继续。
+
+```bash
+source /home/chushi/qwen4-test/tools/venv/bin/activate &&
+  python -c 'import datasets, harbor, ray, torch; from importlib.metadata import version; print("Uni-Agent", version("uni-agent"))'
+```
+
+<details>
+<summary>新机器或缺依赖时，只准备一次</summary>
+
+当前终端找不到 uv 时，安装并加入 PATH。[uv 安装说明](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 export PATH="/home/chushi/.local/bin:$PATH"
-uv --version
 ```
 
-[uv 官方安装说明](https://docs.astral.sh/uv/getting-started/installation/)
-
-第一次 clone 时执行下面这条。如果已经 clone 过，就直接执行下一段。
+尚未 clone 时，把仓库放在 /home/chushi/qwen4-test/workspace。
 
 ```bash
 git clone --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git \
   /home/chushi/qwen4-test/workspace
 ```
 
+下面的命令会保留现有 venv。uv 在需要时会自行安装 Python 3.12。
+
 ```bash
 git -C /home/chushi/qwen4-test/workspace checkout --detach 57968542cab253bb02db7c323b20431eb899c538
-uv python install 3.12
-mkdir -p /home/chushi/qwen4-test/tools
-uv venv --python 3.12 /home/chushi/qwen4-test/tools/venv
+if [ ! -d /home/chushi/qwen4-test/tools/venv ]; then
+  mkdir -p /home/chushi/qwen4-test/tools
+  uv venv --python 3.12 /home/chushi/qwen4-test/tools/venv
+fi
 source /home/chushi/qwen4-test/tools/venv/bin/activate
 
 uv pip install torch --index-url https://download.pytorch.org/whl/cpu
 uv pip install -e /home/chushi/qwen4-test/workspace ray datasets \
   'harbor @ git+https://github.com/harbor-framework/harbor.git@dba6b9de4bd014d0a9d430b6eb85f6a4ed883b35'
 ```
+
+</details>
 
 ## 2. 创建推理容器
 
