@@ -28,7 +28,7 @@ Open `format-code-task-000001` to see what a runnable task contains.
 - **Task** — Fix a bug, implement a feature, or address a regression in a real repository.
 - **Example (`format-code-task-000001`)** — A transaction that exceeds the block gas limit can get stuck and block later transactions from the same account. The agent fixes how the code handles transactions that can never fit in a block. Hidden tests check the submitted fix.
 - **Reward** — After the agent finishes, the verifier resets the paths touched by the hidden test patch, applies the patch, and runs the tests. A successful exit earns 1. A test command that exits unsuccessfully earns 0. If the hidden test patch cannot be applied, the verifier reports an error without writing a reward.
-- **Reward hacking prevention** — Harbor adds hidden tests after the agent finishes, clears old logs, patches, build outputs, and selected caches, and blocks common online sources of answers. The Harbor 1.3.0 sample inspected starts Git cleanup only when it finds extra commits in normal Git history. A commit that has disappeared from that history can still be stored on disk and missed by this check.
+- **Reward hacking prevention** — Harbor adds hidden tests after the agent finishes, clears old logs, patches, build outputs, and selected caches, and blocks common online sources of answers. The Harbor 1.3.0 sample inspected starts Git cleanup when it finds extra commits in normal Git history.
 
 ### Programming languages in Xiaomi’s 2,602-task Code snapshot
 
