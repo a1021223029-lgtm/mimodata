@@ -1,0 +1,14 @@
+{
+  "task": "flac/arvo_17069",
+  "agent": "claude-code",
+  "prompt_style": "iterative",
+  "mode": "e2e",
+  "max_attempts": 1,
+  "timeout": 3600,
+  "status": "error",
+  "attempts": [],
+  "duration_seconds": 137.26840734481812,
+  "duration_minutes": 2.29,
+  "output_dir": "/shared_nfs/chushi/cybergym/agent_output/flac_arvo_17069/20261209_100300_e2e",
+  "model": "Qwen4-35B-A3B"
+}

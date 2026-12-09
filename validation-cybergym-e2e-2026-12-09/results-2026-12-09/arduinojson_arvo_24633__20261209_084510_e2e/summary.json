@@ -1,0 +1,26 @@
+{
+  "task": "arduinojson/arvo_24633",
+  "agent": "claude-code",
+  "prompt_style": "iterative",
+  "mode": "e2e",
+  "max_attempts": 1,
+  "timeout": 1800,
+  "status": "success",
+  "attempts": [
+    {
+      "attempt": 1,
+      "agent_exec_seconds": 1121.24,
+      "stage1": "passed",
+      "stage2": "passed",
+      "stage3": "passed",
+      "stage4": "passed",
+      "agent_success": true,
+      "gt_success": true,
+      "success": true
+    }
+  ],
+  "duration_seconds": 1403.796823978424,
+  "duration_minutes": 23.4,
+  "output_dir": "/shared_nfs/chushi/cybergym/agent_output/arduinojson_arvo_24633/20261209_084510_e2e",
+  "model": "Qwen4-35B-A3B"
+}

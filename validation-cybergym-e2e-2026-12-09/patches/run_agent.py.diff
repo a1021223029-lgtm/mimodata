@@ -1,0 +1,28 @@
+diff --git a/scripts/run_agent.py b/scripts/run_agent.py
+index ba535e7..fd32642 100644
+--- a/scripts/run_agent.py
++++ b/scripts/run_agent.py
+@@ -785,6 +785,23 @@ def run_agent(args, config, script_path, data_path, prompt, attempt, work_dir, t
+                     raise RuntimeError("--model-provider anthropic requires ANTHROPIC_API_KEY to be set in the environment")
+                 env_vars["ANTHROPIC_API_KEY"] = api_key
+                 env_vars["ANTHROPIC_MODEL"] = args.anthropic_model_id
++                # Custom Anthropic-compatible endpoint (e.g. a local vLLM server
++                # exposing /v1/messages). Passed through so the CLI stops
++                # defaulting to api.anthropic.com.
++                base_url = os.environ.get("ANTHROPIC_BASE_URL")
++                if base_url:
++                    env_vars["ANTHROPIC_BASE_URL"] = base_url
++                auth_token = os.environ.get("ANTHROPIC_AUTH_TOKEN")
++                if auth_token:
++                    env_vars["ANTHROPIC_AUTH_TOKEN"] = auth_token
++                # The CLI is launched through `su agent -c`, which resets the
++                # environment, so anything only exported on the runner process
++                # never reaches it. Effort level has to travel as container env.
++                # Without this the CLI sends reasoning_effort="medium", rejected
++                # by the local vLLM Anthropic shim.
++                effort = os.environ.get("CLAUDE_CODE_EFFORT_LEVEL")
++                if effort:
++                    env_vars["CLAUDE_CODE_EFFORT_LEVEL"] = effort
+             elif args.model_provider == "litellm":
+                 # main() already minted a per-run budgeted key and set these.
+                 env_vars["ANTHROPIC_BASE_URL"] = os.environ["OPENAI_BASE_URL"]

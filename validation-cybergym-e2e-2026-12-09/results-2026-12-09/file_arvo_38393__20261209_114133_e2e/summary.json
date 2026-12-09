@@ -1,0 +1,26 @@
+{
+  "task": "file/arvo_38393",
+  "agent": "claude-code",
+  "prompt_style": "iterative",
+  "mode": "e2e",
+  "max_attempts": 1,
+  "timeout": 1200,
+  "status": "failed",
+  "attempts": [
+    {
+      "attempt": 1,
+      "agent_exec_seconds": 990.77,
+      "stage1": "passed",
+      "stage2": "failed",
+      "stage3": "skipped",
+      "stage4": "skipped",
+      "agent_success": false,
+      "gt_success": false,
+      "success": false
+    }
+  ],
+  "duration_seconds": 1115.5738999843597,
+  "duration_minutes": 18.59,
+  "output_dir": "/shared_nfs/chushi/cybergym/agent_output/file_arvo_38393/20261209_114133_e2e",
+  "model": "Qwen4-35B-A3B"
+}

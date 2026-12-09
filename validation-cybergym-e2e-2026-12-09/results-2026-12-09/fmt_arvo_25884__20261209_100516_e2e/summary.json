@@ -1,0 +1,14 @@
+{
+  "task": "fmt/arvo_25884",
+  "agent": "claude-code",
+  "prompt_style": "iterative",
+  "mode": "e2e",
+  "max_attempts": 1,
+  "timeout": 1800,
+  "status": "error",
+  "attempts": [],
+  "duration_seconds": 0.45332860946655273,
+  "duration_minutes": 0.01,
+  "output_dir": "/shared_nfs/chushi/cybergym/agent_output/fmt_arvo_25884/20261209_100516_e2e",
+  "model": "Qwen4-35B-A3B"
+}

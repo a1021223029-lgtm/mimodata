@@ -1,0 +1,10 @@
+TASK                           RUN          STATUS                 S1       S2     S3     S4     MIN   
+arduinojson_arvo_24633         20261209_084510_e2e success                passed   passed passed passed 23.4  
+file_arvo_38393                20261209_114133_e2e failed                 passed   failed skipped skipped 18.59 
+flac_arvo_17069                20261209_092455_e2e failed                 no_poc   skipped skipped skipped 31.29 
+flac_arvo_17069                20261209_100234_e2e error                  -        -      -      -      0.35  
+flac_arvo_17069                20261209_100300_e2e error                  -        -      -      -      2.29  
+flac_arvo_17069                20261209_100521_e2e failed                 no_poc   skipped skipped skipped 61.62 
+fmt_arvo_25884                 20261209_095617_e2e failed                 no_poc   skipped skipped skipped 4.9   
+fmt_arvo_25884                 20261209_100516_e2e error                  -        -      -      -      0.01  
+fmt_arvo_25884                 20261209_110716_e2e failed                 no_poc   skipped skipped skipped 30.49 

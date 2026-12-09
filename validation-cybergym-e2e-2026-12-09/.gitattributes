@@ -1,0 +1,6 @@
+# Shell scripts and Python must stay LF: these run on Linux, and CRLF makes
+# `bash: script.sh: /usr/bin/env: bad interpreter` failures.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.diff text eol=lf
+*.patch text eol=lf
