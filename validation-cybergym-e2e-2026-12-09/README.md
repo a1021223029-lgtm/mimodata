@@ -160,8 +160,17 @@ bash scripts/keeper/gemm_start.sh
 ```
 
 It samples `gpu_busy_percent` from sysfs **only during its rest window**, and runs matmul
-bursts on all eight cards when that sample is clean. Measured duty cycle: 55–60% per card
-against ~96 MiB extra HBM per card, with vLLM still healthy.
+bursts on all eight cards when that sample is clean. Against ~96 MiB extra HBM per card,
+with vLLM still healthy, measured utilisation was:
+
+| Measure | Value |
+|---|---|
+| During a work window | 55–60% per card |
+| Time-weighted mean (20 samples / 80 s) | **35%** |
+
+The 35% figure is the one that matters for the 30-minute idle rule — the 55–60% only holds
+while a burst is in flight, and rest windows read 0%. Widen `GEMM_WORK_S` (or shorten
+`GEMM_REST_S`) if a higher mean is wanted; the cost is less clean observation room for vLLM.
 
 Three earlier versions are in `keeper/archive/` and are worth reading before rewriting it —
 each failed for a non-obvious reason:
