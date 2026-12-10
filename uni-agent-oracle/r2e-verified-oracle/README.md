@@ -58,18 +58,15 @@ cat /tmp/r2e-oracle-verified/smoke/summary.json
 
 ## 5. 全量跑 4,517 条 Oracle
 
-确认 `/tmp/r2e-oracle-verified/smoke/summary.json` 的 `all_passed` 为 `true` 后执行：
+确认 `/tmp/r2e-oracle-verified/smoke/summary.json` 的 `all_passed` 为 `true` 后执行。由于 4,517 条任务各有不同镜像，使用可续跑的分批执行器，避免在 Docker 中累积全部镜像：
 
 ```bash
 /home/chushi/r2e-oracle-venv/bin/python -c 'import json; assert json.load(open("/tmp/r2e-oracle-verified/smoke/summary.json"))["all_passed"]'
-test ! -e /tmp/r2e-oracle-verified/full/results.json
-mkdir -p /tmp/r2e-oracle-verified/full/tmp /tmp/r2e-oracle-verified/full/logs /tmp/uaray-r2e-full
-env -u RAY_ADDRESS PYTHONPATH=/home/chushi/uni-agent-r2e-57968542 HF_HOME=/tmp/r2e-oracle-verified/huggingface TMPDIR=/tmp/r2e-oracle-verified/full/tmp RAY_TMPDIR=/tmp/uaray-r2e-full NUM_WORKERS=2 /home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/parallel_infer_api.py --data-path /tmp/r2e-oracle-verified/data/r2e_verified_dedup_uni_agent.parquet --task-config /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/oracle-docker.yaml --base-url http://unused.invalid/v1 --concurrency 2 --log-dir /tmp/r2e-oracle-verified/full/logs --result-path /tmp/r2e-oracle-verified/full/results.json
-/home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/summarize_results.py --results /tmp/r2e-oracle-verified/full/results.json --output /tmp/r2e-oracle-verified/full/summary.json --expected 4517
-cat /tmp/r2e-oracle-verified/full/summary.json
+/home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_batched_oracle.py --batch-size 8 --concurrency 2 --min-free-gib 80
+cat /tmp/r2e-oracle-verified/full-batched-summary.json
 ```
 
-这一步复用同一份 Parquet 和代码，但不传 `--limit`，并发为 2。每条任务可能拉取不同 Docker 镜像；全量启动前查看 Docker 数据盘容量。结果在 `/tmp/r2e-oracle-verified/full/results.json`、`summary.json` 和 `logs/`。`summarize_results.py` 用 reward 是否达到 1 判断通过；`eval_completed: false` 不单独代表基础设施故障，因为 R2E 预期测试也可能退出非零。
+这一步复用同一份 Parquet 和入口代码，每批 8 条、并发 2。作为有状态的 Python 执行器，`run_batched_oracle.py` 将每批结果写在 `/tmp/r2e-oracle-verified/batches/`，完成一批后只尝试删除该批运行前不存在、且目前未被容器引用的镜像标签；它不会运行 `docker prune`，不会删除节点上原有的镜像。磁盘空闲低于 80 GiB 时停止，重新运行相同命令会跳过已有完整结果的批次。总体进度在 `/tmp/r2e-oracle-verified/full-batched-summary.json`，每批的 `results.json`、`summary.json`、`driver.log` 和 `logs/` 保留详细结果。`summarize_results.py` 用 reward 是否达到 1 判断通过；`eval_completed: false` 不单独代表基础设施故障，因为 R2E 预期测试也可能退出非零。
 
 ## 文件对应的代码
 
@@ -79,6 +76,7 @@ cat /tmp/r2e-oracle-verified/full/summary.json
 | `prepare_r2e.py` | 第 3 步读取固定 HF 来源、校验排除项、重建 gold patch、写 Parquet |
 | `exclusions.json`、`report.json`、`review-decisions.json`、`candidate_pairs.csv` | 第 3 步使用的筛重证据快照 |
 | `parallel_infer_api.py`、`oracle-docker.yaml` | 第 4、5 步启动 Ray 和 Docker Oracle |
+| `run_batched_oracle.py` | 第 5 步分批、续跑、磁盘保护和本次新镜像清理 |
 | `summarize_results.py` | 第 4、5 步核对数量和 reward，保存失败详情 |
 | `LICENSE.uni-agent` | 推理入口与补丁重建代码的上游许可证 |
 
