@@ -213,7 +213,9 @@ def main() -> int:
     parser.add_argument("--run-dir", required=True, type=Path, help="New output directory outside the user home.")
     parser.add_argument("--checkout", type=Path, help="Checkout of the pinned uni-agent commit.")
     parser.add_argument("--train-index", type=Path, help="Read an existing snapshot instead of downloading train.jsonl.")
-    parser.add_argument("--inventory-only", action="store_true", help="Report package coverage without running containers.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--inventory-only", action="store_true", help="Report package coverage without running containers.")
+    modes.add_argument("--prepare-only", action="store_true", help="Stage tasks and write Parquet without running containers.")
     parser.add_argument("--reviewed-tasks-dir", type=Path, help="Local parent directory of additional reviewed policy tasks.")
     parser.add_argument("--manifest", type=Path, help="Digest manifest for --reviewed-tasks-dir.")
     parser.add_argument("--concurrency", type=int, default=8, help="Maximum in-flight Docker trials per phase.")
@@ -226,7 +228,7 @@ def main() -> int:
     run = args.run_dir.resolve()
     if run.is_relative_to(Path.home().resolve()):
         parser.error("--run-dir must be outside the user home")
-    if not args.inventory_only:
+    if not (args.inventory_only or args.prepare_only):
         if not args.checkout or not (args.checkout / "uni_agent").is_dir():
             parser.error("--checkout must contain the uni_agent Python package")
         args.checkout = args.checkout.resolve()
@@ -263,6 +265,9 @@ def main() -> int:
             script.chmod(0o755)
     parquet = run / "tasks.parquet"
     Dataset.from_list([index_row(task, DATASET) for task in tasks]).to_parquet(parquet)
+    if args.prepare_only:
+        print(f"Indexed {len(tasks)} tasks at {parquet}", flush=True)
+        return 0
     for agent in AGENTS:
         results, exit_code = run_agent(args, run, parquet, agent)
         agent_exits[agent] = exit_code

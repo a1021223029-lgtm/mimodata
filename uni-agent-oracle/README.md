@@ -27,30 +27,41 @@ python -m pip install 'harbor==0.28.0' 'ray==2.61.0' 'datasets==5.2.0' \
 
 ## 1. 从压缩包生成 Parquet
 
-从数据集的 split 索引选择任务 ID。UltraCyber 的 `dev_100.jsonl` 是索引，归档是单独的文件。官方仓库的 `tasks_new/` 提供下面这两个任务包。
+### 本地已有一批任务包
+
+把这一批的压缩包放到同一个父目录，子目录也可以。`--archives-dir` 会递归收集所有 `.tar`、`.tar.gz` 和 `.tgz`，无需在命令里逐条填写任务 ID 或包名。manifest 列的是本次已审阅、需要入表的任务，准备方式见[清单说明](#为其他数据集创建清单)。
 
 ```bash
-mkdir -p "$work/archives" "$work/from-archives"
-base=https://huggingface.co/datasets/harness-hub/UltraCyber/resolve/main/tasks_new
-for id in format-code-task-001157 format-code-task-001457; do
-  curl -fsSL "$base/$id.tar.gz" -o "$work/archives/$id.tar.gz" || exit 1
-done
+archives=/path/to/harbor-archives
+manifest=/path/to/reviewed-manifest.json
+mkdir -p "$work/from-archives"
 
 python uni-agent-oracle/prepare_tasks.py \
-  --manifest uni-agent-oracle/examples/ultracyber-dev-reviewed.json \
+  --manifest "$manifest" \
   --run-dir "$work/from-archives" \
-  --archive "$work/archives/format-code-task-001157.tar.gz" \
-  --archive "$work/archives/format-code-task-001457.tar.gz"
+  --archives-dir "$archives"
 ```
 
-`--archive` 可重复。脚本解包 `.tar`、`.tar.gz` 或 `.tgz`，按 `task.toml` 定位任务，核对文件摘要，然后生成 `$work/from-archives/tasks.parquet`。索引中的 `task_path` 指向 `$work/from-archives/tasks/` 下的任务副本，运行 Oracle 前请保留该目录。
+如果只想传入指定的几个包，可改用可重复的 `--archive`。脚本按 `task.toml` 定位任务，核对文件摘要，再将符合清单的任务合并到一份 `$work/from-archives/tasks.parquet`。索引中的 `task_path` 指向 `$work/from-archives/tasks/` 下的任务副本，运行 Oracle 前请保留该目录。
+
+### 直接从公开授权策略归档生成整批 Parquet
+
+这个命令会读取 UltraCyber 的整份 `train.jsonl`，筛选授权策略池，再从已核对的 UltraTerminal 公开归档中收集完整任务。无需手写任务 ID 或 manifest。`--prepare-only` 仅生成索引和盘点报告。当前公开归档覆盖 **807 条**训练授权策略任务，实际覆盖以 `summary.json` 为准。
+
+```bash
+python uni-agent-oracle/batch_authorization.py \
+  --run-dir "$work/policy-parquet" \
+  --prepare-only
+```
+
+输出是 `$work/policy-parquet/tasks.parquet`，可直接用于下节。其余索引记录的包状态在同目录的 `tasks.csv`。
 
 ## 2. 用已有 Parquet 直接运行 `parallel_infer_api.py`
 
 下面直接使用上一步生成的索引。也可把 `parquet` 改为之前生成的、指向已审阅任务的 uni-agent Parquet。确认索引里的绝对 `task_path` 在当前作业节点仍然有效，且位于用户 home 之外。把索引单独复制到另一台机器时，原有绝对路径不会自动更新。
 
 ```bash
-parquet="$work/from-archives/tasks.parquet"
+parquet="$work/from-archives/tasks.parquet"  # 若使用公开归档，改为 "$work/policy-parquet/tasks.parquet"
 run=$(mktemp -d "$work/oracle-run.XXXXXX")
 mkdir -p "$run/tmp"
 ray_tmp=$(mktemp -d /tmp/uaray.XXXXXX)
@@ -75,14 +86,15 @@ ray_tmp=$(mktemp -d /tmp/uaray.XXXXXX)
 
 ## 输入是已展开的目录或其他格式
 
-如果数据集已经提供 Harbor 任务目录，用 `--tasks-dir` 代替 `--archive`。参数可以是单个任务目录，也可以是包含整个批次的父目录。生成索引以后，按第 2 节运行。
+如果数据集已经提供 Harbor 任务目录，用 `--tasks-dir` 代替 `--archives-dir`。参数可以是单个任务目录，也可以是包含整个批次的父目录。生成索引以后，按第 2 节运行。
 
 ```bash
 mkdir -p "$work/from-directories"
+manifest=/path/to/reviewed-manifest.json
 python uni-agent-oracle/prepare_tasks.py \
-  --manifest uni-agent-oracle/examples/ultracyber-dev-reviewed.json \
+  --manifest "$manifest" \
   --run-dir "$work/from-directories" \
-  --tasks-dir "$work/from-archives/tasks"
+  --tasks-dir /path/to/harbor-tasks
 ```
 
 如果数据集只有 JSONL 或 Parquet 行，先确认它们是任务索引还是完整任务内容。索引里的任务 ID 或归档引用用于定位真正的 Harbor 任务包。普通表格里的任务内容需要先整理成 Harbor 目录，通常包含 `task.toml`、`instruction.md`、环境定义、`solution/solve.sh` 和 `tests/test.sh`。 [Harbor 任务规范](https://github.com/harbor-framework/harbor/blob/main/skills/create-task/SKILL.md) · [uni-agent recipe](https://github.com/verl-project/uni-agent/blob/dsv4f_recipe/examples/dsv4_rl/README.md)

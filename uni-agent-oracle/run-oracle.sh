@@ -3,6 +3,7 @@ set -euo pipefail
 
 if (( $# < 7 )); then
     echo 'Usage: bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --manifest FILE --archive FILE [--archive FILE ...]' >&2
+    echo '       bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --manifest FILE --archives-dir DIR' >&2
     echo '       bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --manifest FILE --tasks-dir DIR' >&2
     exit 2
 fi

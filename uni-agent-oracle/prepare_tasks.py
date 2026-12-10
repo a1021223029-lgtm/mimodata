@@ -98,6 +98,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sources = parser.add_mutually_exclusive_group(required=True)
     sources.add_argument("--archive", type=Path, action="append", help="Repeat for each .tar or .tar.gz input.")
+    sources.add_argument("--archives-dir", type=Path, help="Recursively discover .tar, .tar.gz and .tgz files.")
     sources.add_argument("--tasks-dir", type=Path, help="Harbor task directory or a parent containing task directories.")
     parser.add_argument("--manifest", type=Path, required=True, help="JSON manifest of reviewed tasks and digests.")
     parser.add_argument("--run-dir", type=Path, required=True, help="Existing run directory outside the user home.")
@@ -115,8 +116,17 @@ def main() -> None:
             if args.tasks_dir is not None:
                 source_dirs = [args.tasks_dir.resolve(strict=True)]
             else:
+                archives = args.archive
+                if args.archives_dir is not None:
+                    archive_root = args.archives_dir.resolve(strict=True)
+                    archives = sorted(
+                        path for path in archive_root.rglob("*")
+                        if path.is_file() and path.name.endswith((".tar", ".tar.gz", ".tgz"))
+                    )
+                    if not archives:
+                        raise ValueError(f"No .tar, .tar.gz or .tgz archives found under {archive_root}")
                 source_dirs = []
-                for number, archive in enumerate(args.archive):
+                for number, archive in enumerate(archives):
                     destination = Path(temporary) / str(number)
                     destination.mkdir()
                     with tarfile.open(archive) as bundle:
