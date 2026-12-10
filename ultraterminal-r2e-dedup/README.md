@@ -1,6 +1,6 @@
 # UltraTerminal 全量任务与 R2E Verified 筛重
 
-本目录比较固定版本的 [UltraTerminal](https://huggingface.co/datasets/harness-hub/UltraTerminal) **整个** `data/tasks.jsonl`（4,923 条任务，所有 pool）与 [R2E-Gym-Subset-Verified](https://huggingface.co/datasets/PrimeIntellect/R2E-Gym-Subset-Verified) 的整个 `train` split（4,522 条）。最初链接中的 `agronholm__exceptiongroup...` 只是一条 UltraTerminal 任务；本报告已经改为全量对全量。
+本目录比较固定版本的 [UltraTerminal](https://huggingface.co/datasets/harness-hub/UltraTerminal) **整个** `data/tasks.jsonl`（4,923 条任务，所有 pool）与 [R2E-Gym-Subset-Verified](https://huggingface.co/datasets/PrimeIntellect/R2E-Gym-Subset-Verified) 的整个 `train` split（4,522 条）。
 
 ## 结果
 
