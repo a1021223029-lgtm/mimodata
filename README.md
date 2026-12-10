@@ -2,6 +2,8 @@
 
 从自己的仓库启动单条 Terminal 验证，见[操作步骤](validation-2026-12-08/TERMINAL-QUICKSTART.md)。
 
+通过 uni-agent 在 Docker 里验证 Harbor Oracle，见[压缩包与目录输入说明](uni-agent-oracle/README.md)。
+
 MIMOv2.6-rl-oss有五个subset，接下来对它们进行拆解
 ## code
 code共2,602条，其中预测为feature的任务1,300条，bugfix任务1,302条，约各占50%。任务的编程语言自动分类如下：
