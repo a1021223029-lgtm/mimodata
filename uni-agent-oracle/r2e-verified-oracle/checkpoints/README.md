@@ -1,6 +1,6 @@
 # R2E Oracle 检查点与次日续跑
 
-`2026-12-10-1815/` 是预演备份；`2026-12-10-2030/` 是预约结束前的最终备份（生成后出现）。每个目录的 `checkpoint.tar.gz` 包含筛后 **4,517 条** Uni-Agent 任务 Parquet、已完成批次的输入与结果、逐题日志、汇总、运行设置和调度日志。`checkpoint-manifest.json` 记录保存时间、完成数、通过数、失败数和任务文件 SHA256；`checkpoint.sha256` 校验压缩包。
+`2026-12-10-1815/` 是 Docker 阶段的预演备份；`2026-12-10-2030/` 是预约结束前的最终备份（生成后出现）。每个目录的 `checkpoint.tar.gz` 包含筛后 **4,517 条** Uni-Agent 任务 Parquet、当时已完成批次的输入与结果、逐题日志、汇总、运行设置和调度日志。最终备份同时包含 Docker 前段、E2B 中段、Docker 末段的结果。`checkpoint-manifest.json` 记录保存时间、完成数、通过数、失败数和任务文件 SHA256；`checkpoint.sha256` 校验压缩包。
 
 原始 R2E Parquet、Hugging Face 缓存和 Docker 镜像不属于运行进度，未放入 Git；原始数据版本及筛重规则固定在上级目录的脚本和 README 中。续跑时镜像按需重新拉取。
 
@@ -14,8 +14,11 @@ cd /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/checkpoints/2026-1
 sha256sum -c checkpoint.sha256
 tar -xzf checkpoint.tar.gz -C /tmp/r2e-oracle-verified
 /home/chushi/r2e-oracle-venv/bin/python -c 'import json; p="/tmp/r2e-oracle-verified/full-batched-summary.json"; print(json.load(open(p)))'
-rm -f /tmp/r2e-oracle-verified/stop-after-batch
-nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_batched_oracle.py --batch-size 8 --concurrency 8 --min-free-gib 80 > /tmp/r2e-oracle-verified/orchestrator.log 2>&1 < /dev/null &
+rm -f /tmp/r2e-oracle-verified/stop-after-batch /tmp/r2e-oracle-verified/stop-e2b-after-batch /tmp/r2e-oracle-verified/stop-docker-tail-after-batch
+/home/chushi/r2e-oracle-venv/bin/python -m pip install e2b
+nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/e2b_dns_proxy.py --port 18765 > /tmp/r2e-oracle-verified/e2b-dns-proxy.log 2>&1 < /dev/null &
+nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_e2b_oracle.py --start-index 664 --end-index 4096 --batch-size 10 --concurrency 10 > /tmp/r2e-oracle-verified/e2b-orchestrator.log 2>&1 < /dev/null &
+nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_docker_tail.py --batch-size 32 --concurrency 32 --min-free-gib 80 > /tmp/r2e-oracle-verified/docker-tail-orchestrator.log 2>&1 < /dev/null &
 ```
 
-如果最终备份尚未生成，将目录名换为 `2026-12-10-1815`。执行器按批次目录中已有的 `results.json` 跳过完成的任务，从第一批未完成任务接着跑。`stop-after-batch` 是保存检查点时使用的停止开关，恢复前必须移除。`orchestrator.log` 会被新运行覆盖；旧日志仍在压缩包中。
+如果最终备份尚未生成，将目录名换为 `2026-12-10-1815`，并只运行上级 README 第 5 步的 Docker 执行器。最终备份恢复时，需要在新机器上重新配置 `/home/chushi/.config/e2b/api_key`（权限 `600`）；密钥从不提交到 Git。各执行器按自己的批次目录中的 `results.json` 跳过完成的任务。三个 `stop-...` 文件是保存检查点时使用的停止开关，恢复前必须移除。调度日志会被新运行覆盖；旧日志仍在压缩包中。

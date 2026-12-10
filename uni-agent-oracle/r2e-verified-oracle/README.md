@@ -70,6 +70,23 @@ cat /tmp/r2e-oracle-verified/full-batched-summary.json
 
 需要在预约结束前保存时，先执行 `touch /tmp/r2e-oracle-verified/stop-after-batch`；执行器会在当前批次结束后停止。确认进程退出，再运行 `/home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/checkpoint_r2e.py --label 2026-12-10-2030`。脚本将完整续跑数据和批次结果打包，并写入 SHA256；上传 GitHub 和次日恢复的命令见 [checkpoints/README.md](checkpoints/README.md)。
 
+## 6. E2B 与 Docker 分区并行
+
+前 664 条已经由 Docker 完成，后续按原始行号分成互不重叠的两段：E2B 运行 664–4095，Docker 运行 4096–4516。下列命令复用第 3 步生成的同一份 Parquet。
+
+E2B 需要 `e2b` Python 包以及 `/home/chushi/.config/e2b/api_key`。Key 仅由运行脚本读入环境变量，不放入 Git。当前节点的内部 DNS 无法解析 `api.e2b.app`，因此 `e2b_dns_proxy.py` 在 `127.0.0.1:18765` 提供只转发 E2B 域名的 CONNECT 代理；`oracle-e2b.yaml` 中的 `sandbox_kwargs.proxy` 把 SDK 请求引到这里。若新节点能直接解析 E2B 域名，可移除 YAML 的 `proxy` 行。
+
+```bash
+/home/chushi/r2e-oracle-venv/bin/python -m pip install e2b
+nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/e2b_dns_proxy.py --port 18765 > /tmp/r2e-oracle-verified/e2b-dns-proxy.log 2>&1 < /dev/null &
+nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_e2b_oracle.py --start-index 664 --end-index 4096 --batch-size 10 --concurrency 10 > /tmp/r2e-oracle-verified/e2b-orchestrator.log 2>&1 < /dev/null &
+nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_docker_tail.py --batch-size 32 --concurrency 32 --min-free-gib 80 > /tmp/r2e-oracle-verified/docker-tail-orchestrator.log 2>&1 < /dev/null &
+```
+
+固定版本 Uni-Agent 的 `/home/chushi/uni-agent-r2e-57968542/uni_agent/sandbox/e2b.py` 中，`_ensure_template()` 为每个任务的镜像计算稳定名称；`e2b.Template.exists(name)` 为假时，调用 `e2b.Template.build(e2b.Template().from_image(image), name, cpu_count=2, memory_mb=4096)`。每个 R2E 镜像各建一个模板，重跑同一任务会复用已建模板。`run_e2b_oracle.py` 把结果写入 `/tmp/r2e-oracle-verified/e2b-batches/`；`run_docker_tail.py` 把结果写入 `/tmp/r2e-oracle-verified/docker-tail-batches/`。联合进度见 `/tmp/r2e-oracle-verified/e2b-progress.json`。Hobby 账号最多同时运行 10 个 sandbox；如果别的机器占用额度，需先释放或降低这里的并发。
+
+预约结束前分别创建 `/tmp/r2e-oracle-verified/stop-e2b-after-batch` 和 `/tmp/r2e-oracle-verified/stop-docker-tail-after-batch`，两个执行器会在各自当前批次后停止。确认进程退出，再运行 `checkpoint_r2e.py` 保存三个区间的所有已完成结果。
+
 ## 文件对应的代码
 
 | 文件 | 使用阶段与作用 |
@@ -79,6 +96,8 @@ cat /tmp/r2e-oracle-verified/full-batched-summary.json
 | `exclusions.json`、`report.json`、`review-decisions.json`、`candidate_pairs.csv` | 第 3 步使用的筛重证据快照 |
 | `parallel_infer_api.py`、`oracle-docker.yaml` | 第 4、5 步启动 Ray 和 Docker Oracle |
 | `run_batched_oracle.py` | 第 5 步分批、续跑、磁盘保护和本次新镜像清理 |
+| `oracle-e2b.yaml`、`e2b_dns_proxy.py`、`run_e2b_oracle.py` | 第 6 步以 E2B 模板运行中间区间；在内部 DNS 受限的节点转发 E2B 请求 |
+| `run_docker_tail.py` | 第 6 步在 Docker Hub 拉取限额内运行末尾区间 |
 | `checkpoint_r2e.py`、`checkpoints/` | 预约结束前打包和校验续跑所需的任务数据、全部已完成批次结果与日志 |
 | `summarize_results.py` | 第 4、5 步核对数量和 reward，保存失败详情 |
 | `LICENSE.uni-agent` | 推理入口与补丁重建代码的上游许可证 |

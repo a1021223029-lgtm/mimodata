@@ -35,7 +35,7 @@ class StopRequested(RuntimeError):
     """A checkpoint has been requested between batches."""
 
 
-def wait_for_pull_budget(image_count: int) -> None:
+def wait_for_pull_budget(image_count: int, stop_file: Path = STOP_FILE) -> None:
     """Use Docker Hub's read-only HEAD check to pace anonymous image pulls."""
     token_url = (
         "https://auth.docker.io/token?service=registry.docker.io"
@@ -43,7 +43,7 @@ def wait_for_pull_budget(image_count: int) -> None:
     )
     manifest_url = "https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest"
     while True:
-        if STOP_FILE.exists():
+        if stop_file.exists():
             raise StopRequested("Checkpoint requested while waiting for pull quota")
         try:
             token_response = requests.get(token_url, timeout=15)
@@ -114,7 +114,10 @@ def update_progress(batch_root: Path, total: int, batch_size: int) -> dict:
     return progress
 
 
-def run_batch(table, start: int, end: int, concurrency: int, batch_root: Path) -> None:
+def run_batch(
+    table, start: int, end: int, concurrency: int, batch_root: Path,
+    stop_file: Path = STOP_FILE,
+) -> None:
     batch_dir = batch_root / f"{start:04d}-{end - 1:04d}"
     batch_dir.mkdir(parents=True, exist_ok=True)
     result_path = batch_dir / "results.json"
@@ -131,7 +134,7 @@ def run_batch(table, start: int, end: int, concurrency: int, batch_root: Path) -
     else:
         preexisting = {tag for tag in tags if docker_image_present(tag)}
         atomic_json(before_path, sorted(preexisting))
-    wait_for_pull_budget(sum(tag not in preexisting for tag in tags))
+    wait_for_pull_budget(sum(tag not in preexisting for tag in tags), stop_file)
 
     tmp = batch_dir / "tmp"
     logs = batch_dir / "logs"
