@@ -93,6 +93,7 @@ def main() -> None:
             Path("e2b-orchestrator.log"),
             Path("e2b-dns-proxy.log"),
             Path("docker-tail-batches"),
+            Path("docker-diagnostic"),
             Path("docker-tail-settings.json"),
             Path("docker-tail-progress.json"),
             Path("docker-tail-orchestrator.log"),
