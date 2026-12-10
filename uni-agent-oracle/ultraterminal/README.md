@@ -1,6 +1,6 @@
 # UltraTerminal Oracle 和 NOP
 
-命令使用 uni-agent `dsv4f_recipe` 提交 `57968542cab253bb02db7c323b20431eb899c538` 的两个原样副本。[`harbor_preprocess.py`](../harbor_preprocess.py) 从本地 Harbor 目录生成 Parquet。[`parallel_infer_api.py`](../parallel_infer_api.py) 读取 Parquet，再调用 Harbor 执行 Oracle 或 NOP。[许可证](../LICENSE.uni-agent)
+命令基于 uni-agent `dsv4f_recipe` 提交 `57968542cab253bb02db7c323b20431eb899c538`。[`harbor_preprocess.py`](../harbor_preprocess.py) 在上游预处理器上加了按 pool 或任务 ID 筛选的参数。[`parallel_infer_api.py`](../parallel_infer_api.py) 保持上游原样，负责读取 Parquet 并调用 Harbor 执行 Oracle 或 NOP。[许可证](../LICENSE.uni-agent)
 
 本页的批量示例覆盖 UltraTerminal `cyber_authorization` 池的全部 **1,000 条 Cedar 和 OpenFGA 策略审计任务**。UltraTerminal 全集有 4,923 条，其中 `hard` 含漏洞复现任务，`dev_panel_100` 省略了参考解。以下命令使用公开的纯授权策略归档。[UltraTerminal 数据卡](https://huggingface.co/datasets/harness-hub/UltraTerminal)
 
@@ -45,7 +45,7 @@ task_root="$run/staged/tasks"
 
 ### 输入是 JSONL
 
-UltraTerminal 的 JSONL 是任务索引。先从索引选出所需的 `task_id`，再从本地已解包的目录取对应的任务。本例从 `data/tasks.jsonl` 选出 `cyber_authorization` 池，任务文件来自上一步的公开归档。若已有本地 JSONL，直接把 `index` 指到该文件即可。只拿到 JSONL 时，要先根据索引里的 `task_repo`、`task_revision` 和 `task_path` 获取任务文件。 [索引字段和任务文件说明](https://huggingface.co/datasets/harness-hub/UltraTerminal#download-task-files)
+UltraTerminal 的 JSONL 是任务索引。`--task-index` 指向 JSONL，`--pool` 选择其中的 pool，`--task-root` 指向已经解包的任务目录。预处理脚本按导入的 ID 筛选目录，在原位置为匹配的任务建索引。只拿到 JSONL 时，要先根据索引里的 `task_repo`、`task_revision` 和 `task_path` 获取任务文件。 [索引字段和任务文件说明](https://huggingface.co/datasets/harness-hub/UltraTerminal#download-task-files)
 
 ```bash
 index="$run/tasks.jsonl"
@@ -53,16 +53,25 @@ curl -fsSL \
   https://huggingface.co/datasets/harness-hub/UltraTerminal/resolve/main/data/tasks.jsonl \
   -o "$index"
 
-jq -r 'select(.pool == "cyber_authorization") | .task_id | select(test("^[A-Za-z0-9_-]+$"))' \
-  "$index" > "$run/task-ids.txt"
+pool=cyber_authorization
+python "$tools_dir/harbor_preprocess.py" \
+  --task-root "$task_root" \
+  --task-index "$index" \
+  --pool "$pool" \
+  --local-save-dir "$run/index/$pool"
+```
 
-unpacked="$run/staged/tasks"
-task_root="$run/selected/tasks"
-mkdir -p "$task_root"
+分多个 pool 跑时，换 `pool` 的值和输出目录，每次用该次生成的 Parquet 跑 Oracle 和 NOP。如果索引选中的任务在本地缺包，脚本会报出缺失的数量和部分 ID，避免把缺了任务的一批当成完整 pool。
 
-while IFS= read -r id; do
-  cp -a "$unpacked/$id" "$task_root/$id" || exit 1
-done < "$run/task-ids.txt"
+### 按任务 ID 点选
+
+如果只想选 pool 中的一部分，写一份 `task-ids.txt`，每行一个任务目录名。用 `--task-ids-file` 代替 `--task-index` 和 `--pool`。
+
+```bash
+python "$tools_dir/harbor_preprocess.py" \
+  --task-root "$task_root" \
+  --task-ids-file "$run/task-ids.txt" \
+  --local-save-dir "$run/index/selected"
 ```
 
 ### 输入已经是 Harbor 任务目录
