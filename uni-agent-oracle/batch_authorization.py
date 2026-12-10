@@ -138,7 +138,7 @@ def run_agent(args: argparse.Namespace, run: Path, parquet: Path, agent: str) ->
         encoding="utf-8",
     )
     result_path = output / "results.json"
-    entrypoint = Path(__file__).with_name("parallel_infer_api.py").resolve()
+    entrypoint = args.checkout / "examples" / "inference" / "parallel_infer_api.py"
     environment = os.environ.copy()
     environment.pop("RAY_ADDRESS", None)
     environment.update(
@@ -232,6 +232,8 @@ def main() -> int:
         if not args.checkout or not (args.checkout / "uni_agent").is_dir():
             parser.error("--checkout must contain the uni_agent Python package")
         args.checkout = args.checkout.resolve()
+        if not (args.checkout / "examples" / "inference" / "parallel_infer_api.py").is_file():
+            parser.error("--checkout must contain examples/inference/parallel_infer_api.py")
         docker_root = Path(subprocess.check_output(["docker", "info", "--format", "{{.DockerRootDir}}"], text=True).strip())
         if docker_root.resolve().is_relative_to(Path.home().resolve()):
             parser.error("Docker data root is inside the user home")

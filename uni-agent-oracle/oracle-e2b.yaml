@@ -1,0 +1,5 @@
+- name: harbor
+  agent:
+    name: oracle
+  harbor_env: e2b
+  add_model_host_to_allowlist: false

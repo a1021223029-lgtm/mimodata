@@ -92,6 +92,6 @@ git -C /path/to/uni-agent apply /path/to/this-folder/r2e-nop.patch
 export PYTHONPATH=/path/to/uni-agent${PYTHONPATH:+:$PYTHONPATH}
 ```
 
-在 `mimodata` 仓库根目录运行现有 `uni-agent-oracle/parallel_infer_api.py`。Oracle 和 NOP 都使用同一份筛后 Uni-Agent Parquet，分别传入 [oracle-r2e-docker.yaml](oracle-r2e-docker.yaml)、[nop-r2e-docker.yaml](nop-r2e-docker.yaml)，并使用不同的日志及结果目录。 仓库中的 `uni-agent-oracle/run-oracle.sh` 接收 UltraTerminal 任务归档并固定使用 UltraTerminal 配置，不能直接接收这份 R2E Parquet；R2E 使用下层通用执行器。先各跑 `--limit 1 --concurrency 1`，确认 Docker 镜像、测试和评分都能工作，再扩大到全量。NOP 测试失败属于正常结果之一；解读时结合 `eval_report.test_status` 与执行日志，不能只看 `eval_completed`。
+运行上述 Uni-Agent checkout 中的 `examples/inference/parallel_infer_api.py`。Oracle 和 NOP 都使用同一份筛后 Uni-Agent Parquet，分别传入 [oracle-r2e-docker.yaml](oracle-r2e-docker.yaml)、[nop-r2e-docker.yaml](nop-r2e-docker.yaml)，并使用不同的日志及结果目录。先各跑 `--limit 1 --concurrency 1`，确认 Docker 镜像、测试和评分都能工作，再扩大到全量。NOP 测试失败属于正常结果之一；解读时结合 `eval_report.test_status` 与执行日志，不能只看 `eval_completed`。
 
 UltraTerminal 任务自身有各自的 `usage` 和 `training_admissible` 标记；筛重不改变其训练许可或评测隔离要求。

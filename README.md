@@ -2,7 +2,7 @@
 
 从自己的仓库启动单条 Terminal 验证，见[操作步骤](validation-2026-12-08/TERMINAL-QUICKSTART.md)。
 
-通过 uni-agent 在 Docker 里验证 Harbor Oracle，见[压缩包与目录输入说明](uni-agent-oracle/README.md)。
+通过 uni-agent 在 E2B 或 Docker 里运行 Harbor Oracle 和 NOP，见[单条验证与按任务 ID 批量运行](uni-agent-oracle/ultraterminal/README.md)和[压缩包与目录输入说明](uni-agent-oracle/README.md)。
 
 MIMOv2.6-rl-oss有五个subset，接下来对它们进行拆解
 ## code
