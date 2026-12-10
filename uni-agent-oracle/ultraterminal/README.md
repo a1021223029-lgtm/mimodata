@@ -4,7 +4,7 @@
 
 本页的批量示例覆盖 UltraTerminal `cyber_authorization` 池的全部 **1,000 条 Cedar 和 OpenFGA 策略审计任务**。UltraTerminal 全集有 4,923 条，其中 `hard` 含漏洞复现任务，`dev_panel_100` 省略了参考解。以下命令使用公开的纯授权策略归档。[UltraTerminal 数据卡](https://huggingface.co/datasets/harness-hub/UltraTerminal)
 
-## 先准备环境和任务目录
+## 先准备环境
 
 在 Linux 作业节点的 `mimodata` 根目录运行。按[环境准备](../README.md#准备环境)激活 venv，保留 `$work/uni-agent` checkout。可用同一套 Python 环境跑两种 agent。`jq` 仅用于汇总报告。
 
@@ -15,8 +15,22 @@ docker compose version
 tools_dir=$(realpath uni-agent-oracle)
 checkout=$(realpath "$work/uni-agent")
 run=$(mktemp -d /tmp/ultraterminal-auth.XXXXXX)
-mkdir -p "$run/staged"
+export PYTHONPATH="$checkout${PYTHONPATH:+:$PYTHONPATH}"
+export HF_HOME="$run/hf"
+export RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)"
+export TMPDIR="$run/tmp"
+mkdir -p "$TMPDIR"
+unset RAY_ADDRESS
+```
 
+## 按输入格式准备任务目录
+
+### 输入是压缩包
+
+下面下载 UltraTerminal 的公开授权策略归档，检查摘要后解包。手里已经有其他经审阅的 Harbor 归档时，直接用该归档路径替换解包命令中的 `$run/authorization.tar.gz`，然后将 `task_root` 设为解包后包含任务的父目录。
+
+```bash
+mkdir -p "$run/staged"
 curl -fsSL \
   https://huggingface.co/datasets/harness-hub/UltraTerminal/resolve/main/bundles/cyber-authorization.tar.gz \
   -o "$run/authorization.tar.gz"
@@ -27,15 +41,33 @@ python -c 'import sys,tarfile; tarfile.open(sys.argv[1], "r:gz").extractall(sys.
   "$run/authorization.tar.gz" "$run/staged"
 
 task_root="$run/staged/tasks"
-export PYTHONPATH="$checkout${PYTHONPATH:+:$PYTHONPATH}"
-export HF_HOME="$run/hf"
-export RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)"
-export TMPDIR="$run/tmp"
-mkdir -p "$TMPDIR"
-unset RAY_ADDRESS
 ```
 
-摘要固定所使用的公开归档版本。任务目录、日志和 Docker 挂载源放在节点的 `/tmp` 或 scratch，避免挂载 `/home/chushi`。如果已经有一批已审阅的本地 Harbor 任务，把 `task_root` 换成它们的父目录即可。预处理器递归查找 `task.toml`，用任务目录的绝对路径写出 Parquet，不需要 manifest。索引建好后应保留任务目录。
+### 输入是 JSONL
+
+UltraTerminal 的 JSONL 是任务索引。先从索引选出所需的 `task_id`，再从本地已解包的目录取对应的任务。本例从 `data/tasks.jsonl` 选出 `cyber_authorization` 池，任务文件来自上一步的公开归档。若已有本地 JSONL，直接把 `index` 指到该文件即可。只拿到 JSONL 时，要先根据索引里的 `task_repo`、`task_revision` 和 `task_path` 获取任务文件。 [索引字段和任务文件说明](https://huggingface.co/datasets/harness-hub/UltraTerminal#download-task-files)
+
+```bash
+index="$run/tasks.jsonl"
+curl -fsSL \
+  https://huggingface.co/datasets/harness-hub/UltraTerminal/resolve/main/data/tasks.jsonl \
+  -o "$index"
+
+jq -r 'select(.pool == "cyber_authorization") | .task_id | select(test("^[A-Za-z0-9_-]+$"))' \
+  "$index" > "$run/task-ids.txt"
+
+unpacked="$run/staged/tasks"
+task_root="$run/selected/tasks"
+mkdir -p "$task_root"
+
+while IFS= read -r id; do
+  cp -a "$unpacked/$id" "$task_root/$id" || exit 1
+done < "$run/task-ids.txt"
+```
+
+### 输入已经是 Harbor 任务目录
+
+直接把 `task_root` 设为本地已审阅的任务目录或其父目录。以上三种输入最后都走同一个 `harbor_preprocess.py`，递归查找 `task.toml`，用绝对 `task_path` 写出 Parquet。索引建好后应保留任务目录。任务目录、日志和 Docker 挂载源都放在 `/tmp` 或节点 scratch，避免挂载 `/home/chushi`。
 
 Oracle 和 NOP 都不需要模型服务。下面命令里的 `--base-url` 是上游入口要求的占位参数。
 
