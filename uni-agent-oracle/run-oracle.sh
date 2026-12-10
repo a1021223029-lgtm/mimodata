@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if (( $# < 4 )); then
-    echo 'Usage: bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --archive FILE [--archive FILE ...]' >&2
-    echo '       bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --tasks-dir DIR' >&2
+if (( $# < 7 )); then
+    echo 'Usage: bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --manifest FILE --archive FILE [--archive FILE ...]' >&2
+    echo '       bash run-oracle.sh UNI_AGENT_CHECKOUT RUN_DIR CONCURRENCY --manifest FILE --tasks-dir DIR' >&2
     exit 2
 fi
 
@@ -18,8 +18,8 @@ if [[ ! "$concurrency" =~ ^[1-9][0-9]*$ ]]; then
     exit 2
 fi
 
-entrypoint="$checkout/examples/inference/parallel_infer_api.py"
-[[ -f "$entrypoint" ]] || { echo "Missing uni-agent entry point: $entrypoint" >&2; exit 2; }
+entrypoint="$script_dir/parallel_infer_api.py"
+[[ -d "$checkout/uni_agent" ]] || { echo "Missing uni-agent package under $checkout" >&2; exit 2; }
 home_dir=$(realpath -e -- "$HOME")
 case "$run_dir/" in
     "$home_dir/"*) echo 'RUN_DIR must be outside the user home.' >&2; exit 2 ;;

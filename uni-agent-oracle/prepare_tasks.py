@@ -1,21 +1,18 @@
-"""Stage the reviewed Harbor tasks and build a uni-agent Parquet index."""
+"""Stage reviewed Harbor tasks and build a uni-agent Parquet index."""
 
 import argparse
 import hashlib
+import json
+import re
 import shutil
 import tarfile
 import tempfile
 from pathlib import Path
 
 
-REVIEWED_TASKS = {
-    "format-code-task-001157": "3d5dfbb430d8e2e0e201a008773369b4e69eca7fd7c871308944bfc0c102b278",
-    "format-code-task-001457": "9fed1746052c9f74f1a6a862170e3073042e1aa70033b94fb39e976b542af20d",
-}
-DATASET = "harness-hub/UltraCyber/dev_100"
-
-
-def verify_task(task: Path) -> None:
+def task_digest(task: Path) -> str:
+    if task.is_symlink() or not (task / "task.toml").is_file():
+        raise ValueError(f"Expected a Harbor task directory: {task}")
     digest = hashlib.sha256()
     for entry in sorted(task.rglob("*"), key=lambda p: p.relative_to(task).as_posix()):
         if entry.is_symlink() or not (entry.is_dir() or entry.is_file()):
@@ -25,47 +22,70 @@ def verify_task(task: Path) -> None:
             with entry.open("rb") as source:
                 checksum = hashlib.file_digest(source, "sha256").hexdigest()
             digest.update(f"{name}\0{checksum}\n".encode())
-    if task.is_symlink() or digest.hexdigest() != REVIEWED_TASKS[task.name]:
+    return digest.hexdigest()
+
+
+def verify_task(task: Path, expected: str) -> None:
+    if task_digest(task) != expected:
         raise ValueError(f"Task contents differ from the reviewed version: {task}")
 
 
-def stage_tasks(sources: list[Path], destination: Path) -> list[Path]:
+def load_manifest(path: Path) -> tuple[str, dict[str, str]]:
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("Expected a JSON object in the task manifest")
+    dataset = manifest.get("dataset")
+    tasks = manifest.get("tasks")
+    if not isinstance(dataset, str) or not dataset.strip() or not isinstance(tasks, dict) or not tasks:
+        raise ValueError("The manifest needs a dataset name and a nonempty tasks object")
+    for name, digest in tasks.items():
+        if not re.fullmatch(r"[\w.-]+", name) or name in {".", ".."}:
+            raise ValueError(f"Invalid task directory name in manifest: {name!r}")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"Expected a lowercase SHA-256 digest for {name}")
+    return dataset, tasks
+
+
+def stage_tasks(sources: list[Path], destination: Path, reviewed: dict[str, str]) -> list[Path]:
     tasks = {}
     for source in sources:
         for config in sorted(source.rglob("task.toml")):
             task = config.parent
-            if task.name not in REVIEWED_TASKS:
+            if task.name not in reviewed:
                 continue
             if task.name in tasks:
                 raise ValueError(f"More than one input contains {task.name}")
-            verify_task(task)
+            verify_task(task, reviewed[task.name])
             tasks[task.name] = task
     if not tasks:
         raise ValueError("No reviewed task IDs found in the input")
+    missing = sorted(reviewed.keys() - tasks.keys())
+    if missing:
+        raise ValueError(f"Tasks listed in the manifest were not found: {', '.join(missing)}")
 
     destination.mkdir()
     staged = []
     for name, source in sorted(tasks.items()):
         target = destination / name
         shutil.copytree(source, target)
-        verify_task(target)
+        verify_task(target, reviewed[name])
         for script in target.rglob("*.sh"):
             script.chmod(0o755)
         staged.append(target)
     return staged
 
 
-def index_row(task: Path) -> dict:
+def index_row(task: Path, dataset: str) -> dict:
     return {
-        "data_source": DATASET,
+        "data_source": dataset,
         "prompt": [{"role": "user", "content": (task / "instruction.md").read_text(encoding="utf-8").strip()}],
         "extra_info": {
             "tools_kwargs": {
                 "task": {
                     "name": "harbor",
                     "metadata": {
-                        "instance_id": f"ultracyber/{task.name}",
-                        "dataset": DATASET,
+                        "instance_id": f"{dataset}/{task.name}",
+                        "dataset": dataset,
                         "task_path": str(task),
                     },
                 },
@@ -79,6 +99,7 @@ def main() -> None:
     sources = parser.add_mutually_exclusive_group(required=True)
     sources.add_argument("--archive", type=Path, action="append", help="Repeat for each .tar or .tar.gz input.")
     sources.add_argument("--tasks-dir", type=Path, help="Harbor task directory or a parent containing task directories.")
+    parser.add_argument("--manifest", type=Path, required=True, help="JSON manifest of reviewed tasks and digests.")
     parser.add_argument("--run-dir", type=Path, required=True, help="Existing run directory outside the user home.")
     args = parser.parse_args()
 
@@ -89,6 +110,7 @@ def main() -> None:
     from datasets import Dataset
 
     try:
+        dataset, reviewed = load_manifest(args.manifest)
         with tempfile.TemporaryDirectory(prefix="unpack-", dir=run_dir) as temporary:
             if args.tasks_dir is not None:
                 source_dirs = [args.tasks_dir.resolve(strict=True)]
@@ -100,9 +122,9 @@ def main() -> None:
                     with tarfile.open(archive) as bundle:
                         bundle.extractall(destination, filter="data")
                     source_dirs.append(destination)
-            tasks = stage_tasks(source_dirs, run_dir / "tasks")
+            tasks = stage_tasks(source_dirs, run_dir / "tasks", reviewed)
         output = run_dir / "tasks.parquet"
-        Dataset.from_list([index_row(task) for task in tasks]).to_parquet(output)
+        Dataset.from_list([index_row(task, dataset) for task in tasks]).to_parquet(output)
     except (OSError, ValueError, tarfile.TarError) as error:
         parser.exit(1, f"Unable to prepare task index: {error}\n")
     print(f"Indexed {len(tasks)} reviewed tasks at {output}")
