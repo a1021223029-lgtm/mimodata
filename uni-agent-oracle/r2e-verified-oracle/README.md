@@ -68,6 +68,8 @@ cat /tmp/r2e-oracle-verified/full-batched-summary.json
 
 这一步复用同一份 Parquet 和入口代码，每批 8 条、并发 8。作为有状态的 Python 执行器，`run_batched_oracle.py` 将每批结果写在 `/tmp/r2e-oracle-verified/batches/`，完成一批后只尝试删除该批运行前不存在、且目前未被容器引用的镜像标签；它不会运行 `docker prune`，不会删除节点上原有的镜像。执行器在每批前使用 Docker Hub 的只读 HEAD 接口检查匿名拉取配额，额度不足时每 5 分钟复查一次；如果仍遇到 429 限流，会归档该批结果并在额度恢复后重试，不把限流记为 Oracle 失败。磁盘空闲低于 80 GiB 时停止，重新运行相同命令会跳过已有完整结果的批次。总体进度在 `/tmp/r2e-oracle-verified/full-batched-summary.json`，每批的 `results.json`、`summary.json`、`driver.log` 和 `logs/` 保留详细结果。`summarize_results.py` 用 reward 是否达到 1 判断通过；`eval_completed: false` 不单独代表基础设施故障，因为 R2E 预期测试也可能退出非零。
 
+需要在预约结束前保存时，先执行 `touch /tmp/r2e-oracle-verified/stop-after-batch`；执行器会在当前批次结束后停止。确认进程退出，再运行 `/home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/checkpoint_r2e.py --label 2026-12-10-2030`。脚本将完整续跑数据和批次结果打包，并写入 SHA256；上传 GitHub 和次日恢复的命令见 [checkpoints/README.md](checkpoints/README.md)。
+
 ## 文件对应的代码
 
 | 文件 | 使用阶段与作用 |
@@ -77,6 +79,7 @@ cat /tmp/r2e-oracle-verified/full-batched-summary.json
 | `exclusions.json`、`report.json`、`review-decisions.json`、`candidate_pairs.csv` | 第 3 步使用的筛重证据快照 |
 | `parallel_infer_api.py`、`oracle-docker.yaml` | 第 4、5 步启动 Ray 和 Docker Oracle |
 | `run_batched_oracle.py` | 第 5 步分批、续跑、磁盘保护和本次新镜像清理 |
+| `checkpoint_r2e.py`、`checkpoints/` | 预约结束前打包和校验续跑所需的任务数据、全部已完成批次结果与日志 |
 | `summarize_results.py` | 第 4、5 步核对数量和 reward，保存失败详情 |
 | `LICENSE.uni-agent` | 推理入口与补丁重建代码的上游许可证 |
 

@@ -24,10 +24,15 @@ PYTHON = Path("/home/chushi/r2e-oracle-venv/bin/python")
 DATA = ROOT / "data/r2e_verified_dedup_uni_agent.parquet"
 CONFIG = PACKAGE / "oracle-docker.yaml"
 RUNNER = PACKAGE / "parallel_infer_api.py"
+STOP_FILE = ROOT / "stop-after-batch"
 
 
 class PullRateLimited(RuntimeError):
     """The batch must be retried after Docker Hub replenishes its quota."""
+
+
+class StopRequested(RuntimeError):
+    """A checkpoint has been requested between batches."""
 
 
 def wait_for_pull_budget(image_count: int) -> None:
@@ -38,6 +43,8 @@ def wait_for_pull_budget(image_count: int) -> None:
     )
     manifest_url = "https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest"
     while True:
+        if STOP_FILE.exists():
+            raise StopRequested("Checkpoint requested while waiting for pull quota")
         try:
             token_response = requests.get(token_url, timeout=15)
             token_response.raise_for_status()
@@ -201,6 +208,9 @@ def main() -> None:
             batch_dir = batch_root / f"{start:04d}-{end - 1:04d}"
             if (batch_dir / "results.json").exists():
                 continue
+            if STOP_FILE.exists():
+                print(f"Checkpoint requested; stopping before rows {start}-{end - 1}", flush=True)
+                break
             free_gib = shutil.disk_usage("/").free / (1024 ** 3)
             if free_gib < args.min_free_gib:
                 raise RuntimeError(f"Only {free_gib:.1f} GiB free; stopping before next batch")
@@ -211,6 +221,11 @@ def main() -> None:
                 except PullRateLimited as exc:
                     print(f"{exc}; retrying after quota recovers", flush=True)
                     time.sleep(300)
+                except StopRequested as exc:
+                    print(str(exc), flush=True)
+                    progress = update_progress(batch_root, table.num_rows, args.batch_size)
+                    print(f"Final progress: {progress}", flush=True)
+                    return
             progress = update_progress(batch_root, table.num_rows, args.batch_size)
             print(f"Progress: {progress}; free={shutil.disk_usage('/').free / (1024 ** 3):.1f} GiB", flush=True)
             started += 1
