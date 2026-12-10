@@ -9,9 +9,11 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pyarrow.parquet as pq
+import requests
 
 from summarize_results import summarize
 
@@ -22,6 +24,42 @@ PYTHON = Path("/home/chushi/r2e-oracle-venv/bin/python")
 DATA = ROOT / "data/r2e_verified_dedup_uni_agent.parquet"
 CONFIG = PACKAGE / "oracle-docker.yaml"
 RUNNER = PACKAGE / "parallel_infer_api.py"
+
+
+class PullRateLimited(RuntimeError):
+    """The batch must be retried after Docker Hub replenishes its quota."""
+
+
+def wait_for_pull_budget(image_count: int) -> None:
+    """Use Docker Hub's read-only HEAD check to pace anonymous image pulls."""
+    token_url = (
+        "https://auth.docker.io/token?service=registry.docker.io"
+        "&scope=repository:ratelimitpreview/test:pull"
+    )
+    manifest_url = "https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest"
+    while True:
+        try:
+            token_response = requests.get(token_url, timeout=15)
+            token_response.raise_for_status()
+            token = token_response.json()["token"]
+            response = requests.head(
+                manifest_url, headers={"Authorization": f"Bearer {token}"}, timeout=15
+            )
+            response.raise_for_status()
+            raw_remaining = response.headers.get("ratelimit-remaining")
+            raw_limit = response.headers.get("ratelimit-limit")
+            if raw_remaining is None:
+                print("Docker Hub did not return a pull quota; continuing", flush=True)
+                return
+            remaining = int(raw_remaining.split(";", 1)[0])
+            print(f"Docker Hub quota: {remaining} remaining ({raw_limit})", flush=True)
+            if remaining >= image_count + 4:
+                return
+            print("Waiting 5 minutes for Docker Hub pull quota", flush=True)
+            time.sleep(300)
+        except (requests.RequestException, KeyError, ValueError) as exc:
+            print(f"Docker Hub quota check failed: {exc}; retrying in 1 minute", flush=True)
+            time.sleep(60)
 
 
 def atomic_json(path: Path, value: object) -> None:
@@ -86,6 +124,7 @@ def run_batch(table, start: int, end: int, concurrency: int, batch_root: Path) -
     else:
         preexisting = {tag for tag in tags if docker_image_present(tag)}
         atomic_json(before_path, sorted(preexisting))
+    wait_for_pull_budget(sum(tag not in preexisting for tag in tags))
 
     tmp = batch_dir / "tmp"
     logs = batch_dir / "logs"
@@ -115,6 +154,15 @@ def run_batch(table, start: int, end: int, concurrency: int, batch_root: Path) -
         raise RuntimeError(f"Oracle runner exited {completed.returncode}; see {batch_dir / 'driver.log'}")
     if not result_path.exists():
         raise RuntimeError(f"Oracle runner produced no results; see {batch_dir / 'driver.log'}")
+    results = json.loads(result_path.read_text(encoding="utf-8"))["results"]
+    if any(
+        any(marker in str(row.get("error") or "").lower() for marker in
+            ("pull rate limit", "toomanyrequests", "too many requests", "429"))
+        for row in results
+    ):
+        archived = batch_dir / f"results-rate-limited-{int(time.time())}.json"
+        result_path.rename(archived)
+        raise PullRateLimited(f"Docker Hub throttled this batch; saved {archived}")
     summary = summarize(result_path, end - start)
     atomic_json(batch_dir / "summary.json", summary)
     print(f"Batch {start}-{end - 1}: {summary['passed']} passed, {summary['failed']} failed", flush=True)
@@ -156,7 +204,13 @@ def main() -> None:
             free_gib = shutil.disk_usage("/").free / (1024 ** 3)
             if free_gib < args.min_free_gib:
                 raise RuntimeError(f"Only {free_gib:.1f} GiB free; stopping before next batch")
-            run_batch(table, start, end, args.concurrency, batch_root)
+            while True:
+                try:
+                    run_batch(table, start, end, args.concurrency, batch_root)
+                    break
+                except PullRateLimited as exc:
+                    print(f"{exc}; retrying after quota recovers", flush=True)
+                    time.sleep(300)
             progress = update_progress(batch_root, table.num_rows, args.batch_size)
             print(f"Progress: {progress}; free={shutil.disk_usage('/').free / (1024 ** 3):.1f} GiB", flush=True)
             started += 1
