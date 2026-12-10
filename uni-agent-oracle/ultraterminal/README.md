@@ -236,6 +236,17 @@ docker info --format '{{.ServerVersion}} {{.DockerRootDir}}'
 docker compose version
 ```
 
+### 同一任务包在 Docker 和 E2B 上的结果
+
+在作业 `401926` 上，用同一数据集版本、校验值一致的原始任务包，在 Docker 和 E2B 上分别跑 Oracle 和 NOP。两个后端都使用 Harbor `0.28.0`，并采用默认镜像构建配置。Docker 的任务与运行目录在 `/tmp`，Harbor 的默认 trial 目录由 uni-agent `uni_agent/tasks/harbor/task.py` 中的 `_TEMP_TRIALS_DIR` 设为 `/tmp/harbor-trials`。
+
+| Task ID | Docker Oracle | Docker NOP | E2B Oracle | E2B NOP |
+| --- | --- | --- | --- | --- |
+| `task_00137_41c355` | `1.0`，15 项测试通过 | `0.0`，有效评分 | 原始分数 `0.0`，缺少 `/backups/` | 原始分数 `0.0`，同样缺少 `/backups/` |
+| `task_00364_d9c817` | `1.0`，17 项测试通过 | `0.0`，有效评分 | 原始分数 `0.0`，缺少 `/app/testdata/empty.bin` | `0.0`，评分完成 |
+
+这两条任务的 Dockerfile 都会执行 `setup.sh` 来准备目录或输入文件。Docker 上两条都双通过。E2B 上复现了初始化产物缺失，评分脚本仍然生成 `0.0`。验收时把有明确缺素材证据的评分记为执行错误，并保留原始分数。这个对照只覆盖上述两条任务。同一任务的最终验收应使用同一后端和环境配置下的 Oracle 与 NOP 结果。
+
 ## E2B 跳过任务 Dockerfile 的复现和修复
 
 ### 现象和原因
