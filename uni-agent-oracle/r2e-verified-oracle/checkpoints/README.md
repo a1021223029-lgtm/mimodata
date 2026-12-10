@@ -1,6 +1,6 @@
 # R2E Oracle 检查点与次日续跑
 
-`2026-12-10-1815/` 是 Docker 阶段的预演备份；`2026-12-10-2030/` 是预约结束前的最终备份（生成后出现）。每个目录的 `checkpoint.tar.gz` 包含筛后 **4,517 条** Uni-Agent 任务 Parquet、当时已完成批次的输入与结果、逐题日志、汇总、运行设置和调度日志。最终备份同时包含 Docker 前段、E2B 中段、Docker 末段的结果。`checkpoint-manifest.json` 记录保存时间、完成数、通过数、失败数和任务文件 SHA256；`checkpoint.sha256` 校验压缩包。
+`2026-12-10-1815/` 是 Docker 阶段的预演备份；`2026-12-10-2050/` 是预约结束前的最终备份（生成后出现）。每个目录的 `checkpoint.tar.gz` 包含筛后 **4,517 条** Uni-Agent 任务 Parquet、当时已完成批次的输入与结果、逐题日志、汇总、运行设置和调度日志。最终备份同时包含 Docker 前段、E2B 中段、Docker 末段的结果。`checkpoint-manifest.json` 记录保存时间、完成数、通过数、失败数和任务文件 SHA256；`checkpoint.sha256` 校验压缩包。
 
 原始 R2E Parquet、Hugging Face 缓存和 Docker 镜像不属于运行进度，未放入 Git；原始数据版本及筛重规则固定在上级目录的脚本和 README 中。续跑时镜像按需重新拉取。
 
@@ -10,7 +10,7 @@
 
 ```bash
 mkdir -p /tmp/r2e-oracle-verified/huggingface
-cd /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/checkpoints/2026-12-10-2030
+cd /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/checkpoints/2026-12-10-2050
 sha256sum -c checkpoint.sha256
 tar -xzf checkpoint.tar.gz -C /tmp/r2e-oracle-verified
 /home/chushi/r2e-oracle-venv/bin/python -c 'import json; p="/tmp/r2e-oracle-verified/full-batched-summary.json"; print(json.load(open(p)))'
