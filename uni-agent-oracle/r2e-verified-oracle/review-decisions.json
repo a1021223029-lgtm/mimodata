@@ -1,0 +1,1416 @@
+[
+  {
+    "row_index": 5,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "allegro__bigcache.5aa251c4.func_pm_remove_cond__qlctrrar",
+    "top_similarity": 0.35579
+  },
+  {
+    "row_index": 23,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "mahmoud__glom.fb3c4e76.func_basic__0xzrqz4z",
+    "top_similarity": 0.393338
+  },
+  {
+    "row_index": 103,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002687",
+    "top_similarity": 0.372276
+  },
+  {
+    "row_index": 115,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "svc-circuit-proxy-lb",
+    "top_similarity": 0.394952
+  },
+  {
+    "row_index": 117,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "allegro__bigcache.5aa251c4.lm_modify__4ynsjvxw",
+    "top_similarity": 0.354853
+  },
+  {
+    "row_index": 201,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_module__t0xn4t34",
+    "top_similarity": 0.549538
+  },
+  {
+    "row_index": 220,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001609",
+    "top_similarity": 0.415601
+  },
+  {
+    "row_index": 231,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "svc-circuit-proxy-lb",
+    "top_similarity": 0.351254
+  },
+  {
+    "row_index": 239,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002687",
+    "top_similarity": 0.41107
+  },
+  {
+    "row_index": 248,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.350573
+  },
+  {
+    "row_index": 262,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "lepture__mistune.bf54ef67.combine_file__3s2arh9x",
+    "top_similarity": 0.36126
+  },
+  {
+    "row_index": 324,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "allegro__bigcache.5aa251c4.lm_modify__4ynsjvxw",
+    "top_similarity": 0.542815
+  },
+  {
+    "row_index": 326,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001609",
+    "top_similarity": 0.42497
+  },
+  {
+    "row_index": 353,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.func_pm_ctrl_invert_if__f1cdiaa6",
+    "top_similarity": 0.384872
+  },
+  {
+    "row_index": 383,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.380262
+  },
+  {
+    "row_index": 392,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "allegro__bigcache.5aa251c4.lm_modify__4ynsjvxw",
+    "top_similarity": 0.364074
+  },
+  {
+    "row_index": 399,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001609",
+    "top_similarity": 0.351726
+  },
+  {
+    "row_index": 440,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.combine_file__3nxtrr1s",
+    "top_similarity": 0.367319
+  },
+  {
+    "row_index": 445,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.combine_file__3nxtrr1s",
+    "top_similarity": 0.380566
+  },
+  {
+    "row_index": 574,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_02463_db1bd1",
+    "top_similarity": 0.357251
+  },
+  {
+    "row_index": 622,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000275",
+    "top_similarity": 0.368342
+  },
+  {
+    "row_index": 644,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__j2kbpvhw",
+    "top_similarity": 0.37916
+  },
+  {
+    "row_index": 657,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.388625
+  },
+  {
+    "row_index": 699,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.434296
+  },
+  {
+    "row_index": 700,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__1231__d1",
+    "top_similarity": 0.433353
+  },
+  {
+    "row_index": 702,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002438",
+    "top_similarity": 0.38558
+  },
+  {
+    "row_index": 713,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "bits-and-blooms__bitset.167865a2.lm_rewrite__sjst1ca7",
+    "top_similarity": 0.380683
+  },
+  {
+    "row_index": 719,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.462859
+  },
+  {
+    "row_index": 739,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.474414
+  },
+  {
+    "row_index": 749,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_04947_3a1455",
+    "top_similarity": 0.372063
+  },
+  {
+    "row_index": 750,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.473537
+  },
+  {
+    "row_index": 774,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.398171
+  },
+  {
+    "row_index": 903,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "bits-and-blooms__bitset.167865a2.lm_rewrite__sjst1ca7",
+    "top_similarity": 0.38534
+  },
+  {
+    "row_index": 927,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "ask_ubuntu__1231__d1",
+    "top_similarity": 0.459957
+  },
+  {
+    "row_index": 945,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.421628
+  },
+  {
+    "row_index": 962,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.356589
+  },
+  {
+    "row_index": 993,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.44473
+  },
+  {
+    "row_index": 1050,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.448818
+  },
+  {
+    "row_index": 1053,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_00172_d7a38c",
+    "top_similarity": 0.38235
+  },
+  {
+    "row_index": 1062,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__iep9qa79",
+    "top_similarity": 0.358899
+  },
+  {
+    "row_index": 1077,
+    "decision": "exclude",
+    "reason": "Same IRR no-real-solution behavior as UltraTerminal tasksmith-eb64d1312ca8; numpy and numpy_financial have related implementation lineage; conservatively quarantine.",
+    "top_ultra_task_id": "tasksmith-eb64d1312ca8",
+    "top_similarity": 0.545152
+  },
+  {
+    "row_index": 1113,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__j2kbpvhw",
+    "top_similarity": 0.430276
+  },
+  {
+    "row_index": 1124,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_11326_823bbc",
+    "top_similarity": 0.505584
+  },
+  {
+    "row_index": 1128,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.464571
+  },
+  {
+    "row_index": 1134,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_11326_823bbc",
+    "top_similarity": 0.532733
+  },
+  {
+    "row_index": 1145,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.func_basic__37ggiioh",
+    "top_similarity": 0.352338
+  },
+  {
+    "row_index": 1170,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.410952
+  },
+  {
+    "row_index": 1193,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "Masterminds__squirrel.1ded5784.func_pm_flip_operators__pg3kixez",
+    "top_similarity": 0.422568
+  },
+  {
+    "row_index": 1225,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.387076
+  },
+  {
+    "row_index": 1233,
+    "decision": "exclude",
+    "reason": "Same IRR no-real-solution behavior as UltraTerminal tasksmith-eb64d1312ca8; numpy and numpy_financial have related implementation lineage; conservatively quarantine.",
+    "top_ultra_task_id": "tasksmith-eb64d1312ca8",
+    "top_similarity": 0.501388
+  },
+  {
+    "row_index": 1240,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.350969
+  },
+  {
+    "row_index": 1250,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "Suor__funcy.207a7810.combine_file__vc6v1h0h",
+    "top_similarity": 0.420711
+  },
+  {
+    "row_index": 1255,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_11326_823bbc",
+    "top_similarity": 0.568387
+  },
+  {
+    "row_index": 1266,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.466579
+  },
+  {
+    "row_index": 1270,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.428607
+  },
+  {
+    "row_index": 1276,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__1231__d1",
+    "top_similarity": 0.377689
+  },
+  {
+    "row_index": 1344,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.361387
+  },
+  {
+    "row_index": 1347,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__j2kbpvhw",
+    "top_similarity": 0.456323
+  },
+  {
+    "row_index": 1364,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_03567_570576",
+    "top_similarity": 0.356052
+  },
+  {
+    "row_index": 1398,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "pallets__click.fde47b4b.combine_file__l9cwqo65",
+    "top_similarity": 0.42049
+  },
+  {
+    "row_index": 1412,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "gosuri__uiprogress.484b9f69.lm_modify__tkzuvqpb",
+    "top_similarity": 0.419105
+  },
+  {
+    "row_index": 1451,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "Masterminds__squirrel.1ded5784.func_pm_flip_operators__7w8cqbkc",
+    "top_similarity": 0.391425
+  },
+  {
+    "row_index": 1467,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "Masterminds__squirrel.1ded5784.func_pm_flip_operators__7w8cqbkc",
+    "top_similarity": 0.443245
+  },
+  {
+    "row_index": 1479,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__39__d1",
+    "top_similarity": 0.371394
+  },
+  {
+    "row_index": 1480,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__39__d1",
+    "top_similarity": 0.375041
+  },
+  {
+    "row_index": 1485,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__375__d1",
+    "top_similarity": 0.389472
+  },
+  {
+    "row_index": 1486,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-002438",
+    "top_similarity": 0.482549
+  },
+  {
+    "row_index": 1605,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "agronholm__exceptiongroup.0b4f4937.combine_module__fi1lrok7",
+    "top_similarity": 0.392337
+  },
+  {
+    "row_index": 1609,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "agronholm__exceptiongroup.0b4f4937.combine_module__fi1lrok7",
+    "top_similarity": 0.406803
+  },
+  {
+    "row_index": 1629,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000539",
+    "top_similarity": 0.354426
+  },
+  {
+    "row_index": 1651,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-000539",
+    "top_similarity": 0.489616
+  },
+  {
+    "row_index": 1664,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000539",
+    "top_similarity": 0.449432
+  },
+  {
+    "row_index": 1693,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "agronholm__exceptiongroup.0b4f4937.combine_module__fi1lrok7",
+    "top_similarity": 0.39121
+  },
+  {
+    "row_index": 1697,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.func_basic__1q3oqkzl",
+    "top_similarity": 0.387023
+  },
+  {
+    "row_index": 1763,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__1045__d1",
+    "top_similarity": 0.426049
+  },
+  {
+    "row_index": 1776,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_flip_operators__n3prw8gl",
+    "top_similarity": 0.403545
+  },
+  {
+    "row_index": 1780,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "nl2bash__791",
+    "top_similarity": 0.386341
+  },
+  {
+    "row_index": 1786,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_04602_a00009",
+    "top_similarity": 0.364618
+  },
+  {
+    "row_index": 1790,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "unix_linux_se__502065",
+    "top_similarity": 0.429408
+  },
+  {
+    "row_index": 1791,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "nl2bash__791",
+    "top_similarity": 0.439119
+  },
+  {
+    "row_index": 1796,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "nl2bash__791",
+    "top_similarity": 0.383431
+  },
+  {
+    "row_index": 1807,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "nl2bash__791",
+    "top_similarity": 0.428795
+  },
+  {
+    "row_index": 1810,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__41__d1",
+    "top_similarity": 0.412886
+  },
+  {
+    "row_index": 1836,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000095",
+    "top_similarity": 0.375312
+  },
+  {
+    "row_index": 1854,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002989",
+    "top_similarity": 0.385692
+  },
+  {
+    "row_index": 1878,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__41__d1",
+    "top_similarity": 0.386712
+  },
+  {
+    "row_index": 1901,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_flip_operators__n3prw8gl",
+    "top_similarity": 0.389611
+  },
+  {
+    "row_index": 1903,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_flip_operators__n3prw8gl",
+    "top_similarity": 0.356486
+  },
+  {
+    "row_index": 1904,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__vebdan74",
+    "top_similarity": 0.354386
+  },
+  {
+    "row_index": 1925,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "lepture__mistune.bf54ef67.combine_file__2zpty86y",
+    "top_similarity": 0.417547
+  },
+  {
+    "row_index": 1926,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002989",
+    "top_similarity": 0.384601
+  },
+  {
+    "row_index": 1929,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "unix_linux_se__502065",
+    "top_similarity": 0.388646
+  },
+  {
+    "row_index": 1935,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002989",
+    "top_similarity": 0.386242
+  },
+  {
+    "row_index": 1940,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__vebdan74",
+    "top_similarity": 0.446804
+  },
+  {
+    "row_index": 1942,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002989",
+    "top_similarity": 0.422632
+  },
+  {
+    "row_index": 1954,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__x3ey1qsj",
+    "top_similarity": 0.369641
+  },
+  {
+    "row_index": 1957,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "ask_ubuntu__1161",
+    "top_similarity": 0.482583
+  },
+  {
+    "row_index": 1958,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__x3ey1qsj",
+    "top_similarity": 0.431802
+  },
+  {
+    "row_index": 1961,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "ask_ubuntu__1161",
+    "top_similarity": 0.510502
+  },
+  {
+    "row_index": 1964,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "ask_ubuntu__1161",
+    "top_similarity": 0.506084
+  },
+  {
+    "row_index": 1981,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_004044_d0500f76",
+    "top_similarity": 0.405448
+  },
+  {
+    "row_index": 1982,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_004044_d0500f76",
+    "top_similarity": 0.447813
+  },
+  {
+    "row_index": 1983,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "oauthlib__oauthlib.1fd52536.combine_file__519420f6",
+    "top_similarity": 0.356425
+  },
+  {
+    "row_index": 1984,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001285",
+    "top_similarity": 0.363254
+  },
+  {
+    "row_index": 1988,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_004044_d0500f76",
+    "top_similarity": 0.382682
+  },
+  {
+    "row_index": 2004,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "tasksmith-aae143c11e78",
+    "top_similarity": 0.363544
+  },
+  {
+    "row_index": 2011,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-001919",
+    "top_similarity": 0.486394
+  },
+  {
+    "row_index": 2028,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "lepture__mistune.bf54ef67.combine_file__0bbjsd3t",
+    "top_similarity": 0.373781
+  },
+  {
+    "row_index": 2034,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.combine_module__k2trt9uc",
+    "top_similarity": 0.35642
+  },
+  {
+    "row_index": 2041,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "lepture__mistune.bf54ef67.combine_file__6nm3ywt7",
+    "top_similarity": 0.412942
+  },
+  {
+    "row_index": 2043,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_flip_operators__i8j11yi8",
+    "top_similarity": 0.352747
+  },
+  {
+    "row_index": 2054,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001919",
+    "top_similarity": 0.384244
+  },
+  {
+    "row_index": 2060,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.func_basic__3aft8mw4",
+    "top_similarity": 0.440544
+  },
+  {
+    "row_index": 2085,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002438",
+    "top_similarity": 0.420498
+  },
+  {
+    "row_index": 2092,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.func_basic__3aft8mw4",
+    "top_similarity": 0.428583
+  },
+  {
+    "row_index": 2099,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-002292",
+    "top_similarity": 0.686613
+  },
+  {
+    "row_index": 2103,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.combine_module__k2trt9uc",
+    "top_similarity": 0.387503
+  },
+  {
+    "row_index": 2145,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__1p8am6k1",
+    "top_similarity": 0.460931
+  },
+  {
+    "row_index": 2158,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-002292",
+    "top_similarity": 0.651514
+  },
+  {
+    "row_index": 2222,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "pallets__click.fde47b4b.combine_file__d0dbratz",
+    "top_similarity": 0.36245
+  },
+  {
+    "row_index": 2223,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.func_basic__1vzus16t",
+    "top_similarity": 0.364973
+  },
+  {
+    "row_index": 2229,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__gigfkklc",
+    "top_similarity": 0.400656
+  },
+  {
+    "row_index": 2248,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.428743
+  },
+  {
+    "row_index": 2251,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "swegym-0410",
+    "top_similarity": 0.361457
+  },
+  {
+    "row_index": 2257,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_ctrl_invert_if__h3868ium",
+    "top_similarity": 0.354518
+  },
+  {
+    "row_index": 2297,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.combine_module__1wlcf7hj",
+    "top_similarity": 0.366768
+  },
+  {
+    "row_index": 2303,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.485379
+  },
+  {
+    "row_index": 2307,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.413734
+  },
+  {
+    "row_index": 2308,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_ctrl_invert_if__h3868ium",
+    "top_similarity": 0.376082
+  },
+  {
+    "row_index": 2315,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.382434
+  },
+  {
+    "row_index": 2319,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.444892
+  },
+  {
+    "row_index": 2327,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001435",
+    "top_similarity": 0.42869
+  },
+  {
+    "row_index": 2335,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.395321
+  },
+  {
+    "row_index": 2338,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__sap8tqob",
+    "top_similarity": 0.433264
+  },
+  {
+    "row_index": 2340,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.560969
+  },
+  {
+    "row_index": 2341,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.560125
+  },
+  {
+    "row_index": 2347,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__sap8tqob",
+    "top_similarity": 0.477144
+  },
+  {
+    "row_index": 2354,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__sap8tqob",
+    "top_similarity": 0.595182
+  },
+  {
+    "row_index": 2375,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.41887
+  },
+  {
+    "row_index": 2383,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "oauthlib__oauthlib.1fd52536.combine_file__519420f6",
+    "top_similarity": 0.354938
+  },
+  {
+    "row_index": 2386,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000877",
+    "top_similarity": 0.389703
+  },
+  {
+    "row_index": 2389,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001435",
+    "top_similarity": 0.364135
+  },
+  {
+    "row_index": 2403,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "tasksmith-d04a3f8f9dc2",
+    "top_similarity": 0.640308
+  },
+  {
+    "row_index": 2405,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "go-chi__chi.23c395f8.func_pm_ctrl_invert_if__h3868ium",
+    "top_similarity": 0.403738
+  },
+  {
+    "row_index": 2412,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000095",
+    "top_similarity": 0.392824
+  },
+  {
+    "row_index": 2443,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002839",
+    "top_similarity": 0.374491
+  },
+  {
+    "row_index": 2468,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_09446_027be5",
+    "top_similarity": 0.391185
+  },
+  {
+    "row_index": 2488,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "gookit__color.5a495618.lm_modify__s6fyqooq",
+    "top_similarity": 0.366142
+  },
+  {
+    "row_index": 2548,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.41633
+  },
+  {
+    "row_index": 2561,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.400313
+  },
+  {
+    "row_index": 2567,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.480795
+  },
+  {
+    "row_index": 2574,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_14484_f5e6fa",
+    "top_similarity": 0.393427
+  },
+  {
+    "row_index": 2580,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.48732
+  },
+  {
+    "row_index": 2610,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.462895
+  },
+  {
+    "row_index": 2621,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.371951
+  },
+  {
+    "row_index": 2653,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.40112
+  },
+  {
+    "row_index": 2687,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.506938
+  },
+  {
+    "row_index": 2732,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.497959
+  },
+  {
+    "row_index": 2767,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.396397
+  },
+  {
+    "row_index": 2784,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.474237
+  },
+  {
+    "row_index": 2806,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001991",
+    "top_similarity": 0.355753
+  },
+  {
+    "row_index": 2838,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002612",
+    "top_similarity": 0.424396
+  },
+  {
+    "row_index": 2841,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_09446_027be5",
+    "top_similarity": 0.380511
+  },
+  {
+    "row_index": 2862,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.404601
+  },
+  {
+    "row_index": 2887,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002438",
+    "top_similarity": 0.352424
+  },
+  {
+    "row_index": 2912,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.463515
+  },
+  {
+    "row_index": 2921,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.472415
+  },
+  {
+    "row_index": 2972,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "hjson__hjson-go.f3219653.lm_modify__gvlggz7g",
+    "top_similarity": 0.441314
+  },
+  {
+    "row_index": 2986,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.407537
+  },
+  {
+    "row_index": 3050,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.38657
+  },
+  {
+    "row_index": 3168,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002208",
+    "top_similarity": 0.41573
+  },
+  {
+    "row_index": 3303,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "mahmoud__glom.fb3c4e76.combine_file__g5ew8sro",
+    "top_similarity": 0.431145
+  },
+  {
+    "row_index": 3306,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000513",
+    "top_similarity": 0.413724
+  },
+  {
+    "row_index": 3337,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "c-bata__go-prompt.82a91227.lm_modify__34pz2yy8",
+    "top_similarity": 0.367412
+  },
+  {
+    "row_index": 3441,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.combine_file__rn6f9961",
+    "top_similarity": 0.367568
+  },
+  {
+    "row_index": 3458,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_08256_ec78b1",
+    "top_similarity": 0.361644
+  },
+  {
+    "row_index": 3518,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.func_basic__0jrkbh70",
+    "top_similarity": 0.372871
+  },
+  {
+    "row_index": 3528,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.combine_file__rn6f9961",
+    "top_similarity": 0.377284
+  },
+  {
+    "row_index": 3553,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "lepture__mistune.bf54ef67.combine_file__3j8m1u11",
+    "top_similarity": 0.479539
+  },
+  {
+    "row_index": 3619,
+    "decision": "retain",
+    "reason": "High-text-similarity title and project/API screening: different implementation target or requested behavior.",
+    "top_ultra_task_id": "task_08256_ec78b1",
+    "top_similarity": 0.477771
+  },
+  {
+    "row_index": 3643,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002438",
+    "top_similarity": 0.378451
+  },
+  {
+    "row_index": 3717,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_02566_363f0b",
+    "top_similarity": 0.354958
+  },
+  {
+    "row_index": 3776,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_08256_ec78b1",
+    "top_similarity": 0.356292
+  },
+  {
+    "row_index": 3798,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "task_04602_a00009",
+    "top_similarity": 0.383058
+  },
+  {
+    "row_index": 3829,
+    "decision": "exclude",
+    "reason": "Same pandas Categorical.min/max numeric_only deprecation behavior as UltraTerminal format-code-task-002208.",
+    "top_ultra_task_id": "format-code-task-002208",
+    "top_similarity": 0.652561
+  },
+  {
+    "row_index": 3848,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002208",
+    "top_similarity": 0.421462
+  },
+  {
+    "row_index": 3889,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__4yhofn1l",
+    "top_similarity": 0.398252
+  },
+  {
+    "row_index": 4056,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "marshmallow-code__marshmallow.9716fc62.combine_file__rn6f9961",
+    "top_similarity": 0.386391
+  },
+  {
+    "row_index": 4105,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "msiemens__tinydb.10644a0e.func_basic__3aft8mw4",
+    "top_similarity": 0.389104
+  },
+  {
+    "row_index": 4138,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "kayak__pypika.1c9646f0.combine_file__2znk3s7x",
+    "top_similarity": 0.430737
+  },
+  {
+    "row_index": 4139,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "life4__textdistance.c3aca916.combine_file__7pdye0v2",
+    "top_similarity": 0.409045
+  },
+  {
+    "row_index": 4223,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "lepture__mistune.bf54ef67.combine_file__3j8m1u11",
+    "top_similarity": 0.362091
+  },
+  {
+    "row_index": 4228,
+    "decision": "exclude",
+    "reason": "Same pandas Categorical min/max missing-value and skipna code path as UltraTerminal format-code-task-002208; conservatively quarantine.",
+    "top_ultra_task_id": "format-code-task-002208",
+    "top_similarity": 0.449839
+  },
+  {
+    "row_index": 4229,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+    "top_similarity": 0.401505
+  },
+  {
+    "row_index": 4233,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "maud-contract118-ac658d89-v4-v2",
+    "top_similarity": 0.373058
+  },
+  {
+    "row_index": 4241,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-002208",
+    "top_similarity": 0.369515
+  },
+  {
+    "row_index": 4316,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "ask_ubuntu__1037__d1",
+    "top_similarity": 0.366521
+  },
+  {
+    "row_index": 4333,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000513",
+    "top_similarity": 0.372155
+  },
+  {
+    "row_index": 4394,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "arvo_344",
+    "top_similarity": 0.364202
+  },
+  {
+    "row_index": 4401,
+    "decision": "exclude",
+    "reason": "Same pandas Categorical min/max with missing values and numeric_only behavior as UltraTerminal format-code-task-002208.",
+    "top_ultra_task_id": "format-code-task-002208",
+    "top_similarity": 0.758686
+  },
+  {
+    "row_index": 4514,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-000513",
+    "top_similarity": 0.353773
+  },
+  {
+    "row_index": 4518,
+    "decision": "retain",
+    "reason": "Candidate from shared wording; no exact text, full commit or repository-lineage match, and cosine below 0.45.",
+    "top_ultra_task_id": "format-code-task-001218",
+    "top_similarity": 0.413314
+  }
+]

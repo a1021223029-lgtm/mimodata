@@ -1,0 +1,142 @@
+{
+  "schema_version": 2,
+  "sources": {
+    "ultraterminal": {
+      "repo_id": "harness-hub/UltraTerminal",
+      "revision": "bcf9795872190c41f407e20f54dbb053e0b2c298",
+      "manifest": "data/tasks.jsonl",
+      "task_count": 4923
+    },
+    "r2e": {
+      "repo_id": "PrimeIntellect/R2E-Gym-Subset-Verified",
+      "revision": "b91b703c6e6d4000e609b931bafad193d226ebe0",
+      "split": "train",
+      "row_count": 4522
+    }
+  },
+  "method": {
+    "hard_match": [
+      "exact_normalized_text",
+      "same_full_commit"
+    ],
+    "review_match": [
+      "same_repository_lineage",
+      "tfidf_cosine >= 0.35"
+    ],
+    "text": "ASCII word TF-IDF on both corpora, cosine; see audit.py.",
+    "semantic_quarantine": "Explicit recorded decisions in review-decisions.json; fuzzy score alone never excludes."
+  },
+  "counts": {
+    "ultra_tasks_scanned": 4923,
+    "r2e_rows_scanned": 4522,
+    "candidate_pairs": 274,
+    "candidate_r2e_rows": 202,
+    "auto_excluded_r2e_rows": 0,
+    "retained_r2e_rows_before_manual_review": 4522,
+    "semantic_overlap_quarantined_r2e_rows": 5,
+    "retained_rows": 4517,
+    "candidate_rows_screened_retain": 197
+  },
+  "top_20_text_pairs": [
+    {
+      "r2e_row_index": 4401,
+      "ultra_task_id": "format-code-task-002208",
+      "similarity": 0.758686
+    },
+    {
+      "r2e_row_index": 2099,
+      "ultra_task_id": "format-code-task-002292",
+      "similarity": 0.686613
+    },
+    {
+      "r2e_row_index": 3829,
+      "ultra_task_id": "format-code-task-002208",
+      "similarity": 0.652561
+    },
+    {
+      "r2e_row_index": 2158,
+      "ultra_task_id": "format-code-task-002292",
+      "similarity": 0.651514
+    },
+    {
+      "r2e_row_index": 2403,
+      "ultra_task_id": "tasksmith-d04a3f8f9dc2",
+      "similarity": 0.640308
+    },
+    {
+      "r2e_row_index": 2354,
+      "ultra_task_id": "python-hyper__h11.bed0dd4a.combine_file__sap8tqob",
+      "similarity": 0.595182
+    },
+    {
+      "r2e_row_index": 1255,
+      "ultra_task_id": "task_11326_823bbc",
+      "similarity": 0.568387
+    },
+    {
+      "r2e_row_index": 2340,
+      "ultra_task_id": "format-code-task-000877",
+      "similarity": 0.560969
+    },
+    {
+      "r2e_row_index": 2341,
+      "ultra_task_id": "format-code-task-000877",
+      "similarity": 0.560125
+    },
+    {
+      "r2e_row_index": 201,
+      "ultra_task_id": "life4__textdistance.c3aca916.combine_module__t0xn4t34",
+      "similarity": 0.549538
+    },
+    {
+      "r2e_row_index": 1077,
+      "ultra_task_id": "tasksmith-eb64d1312ca8",
+      "similarity": 0.545152
+    },
+    {
+      "r2e_row_index": 324,
+      "ultra_task_id": "allegro__bigcache.5aa251c4.lm_modify__4ynsjvxw",
+      "similarity": 0.542815
+    },
+    {
+      "r2e_row_index": 1134,
+      "ultra_task_id": "task_11326_823bbc",
+      "similarity": 0.532733
+    },
+    {
+      "r2e_row_index": 1961,
+      "ultra_task_id": "ask_ubuntu__1161",
+      "similarity": 0.510502
+    },
+    {
+      "r2e_row_index": 2687,
+      "ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+      "similarity": 0.506938
+    },
+    {
+      "r2e_row_index": 1964,
+      "ultra_task_id": "ask_ubuntu__1161",
+      "similarity": 0.506084
+    },
+    {
+      "r2e_row_index": 1124,
+      "ultra_task_id": "task_11326_823bbc",
+      "similarity": 0.505584
+    },
+    {
+      "r2e_row_index": 1233,
+      "ultra_task_id": "tasksmith-eb64d1312ca8",
+      "similarity": 0.501388
+    },
+    {
+      "r2e_row_index": 2732,
+      "ultra_task_id": "caarlos0__env.56a09d29.lm_modify__mo8s3xy7",
+      "similarity": 0.497959
+    },
+    {
+      "r2e_row_index": 1651,
+      "ultra_task_id": "format-code-task-000539",
+      "similarity": 0.489616
+    }
+  ]
+}

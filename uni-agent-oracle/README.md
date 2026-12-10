@@ -2,6 +2,8 @@
 
 [UltraTerminal 操作步骤](ultraterminal/README.md)包含 E2B 安装和密钥配置、单条验证、按任务 ID 批量跑，以及合并 Oracle 和 NOP 分数的完整命令。本页说明怎样从不同的输入格式得到那两轮共用的 Parquet。
 
+筛重后的 R2E-Gym Verified Oracle 使用独立的 Docker 流程，见 [R2E Oracle 操作步骤](r2e-verified-oracle/README.md)。
+
 ## 准备环境
 
 在 Linux 作业节点的 `mimodata` 根目录执行。先完成 [E2B 环境准备](ultraterminal/README.md#准备-e2b-环境)，保留 `$work`、`$checkout`、`$tools_dir` 和 `$entrypoint`，后续命令会用到这些变量。使用 Docker 时，按 [Docker 配置](ultraterminal/README.md#使用-docker)选择对应的 YAML，并将任务目录和挂载源放在用户 home 之外。
