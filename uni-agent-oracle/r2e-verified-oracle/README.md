@@ -91,6 +91,13 @@ nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent
 
 `uni_agent_pandas_pytest.patch` 修复 pandas 镜像的 pytest 配置兼容问题：R2E 外部测试目录不会加载 pandas 自身的选项定义，原测试在收集阶段因 `--strict-data-files` 和 `asyncio_mode` 退出。补丁对 `pyproject.toml` 与 `setup.cfg` 临时去掉这两个选项，测试后恢复原配置。单条 `pandas__7eabf30670` 和 `pandas__667c947956` 修复后 Oracle 均通过。Docker rows 4096–4159 的旧结果因该问题归档为 `*-infra-pytest-config`；后续带旧版补丁的结果需要再次筛查。
 
+为保留已通过的任务，`retry_invalid_docker_tail.py` 只挑出 `found_eval_status=false` 的行重测，核对任务 ID 后只替换获得有效 pytest 输出的结果，同时保存原始结果。rows 4096–4127 的 17 条无效结果重测后全部通过，该批现在为 32/32；rows 4128–4159 仍有 15 条需要按下列命令重测。Docker Hub 额度不足时，命令会自动等待；20:50 检查点前应先停止等待进程。
+
+```bash
+rm -f /tmp/r2e-oracle-verified/stop-docker-tail-after-batch
+/home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/retry_invalid_docker_tail.py --start 4128 --end 4160 --concurrency 15
+```
+
 预约结束前分别创建 `/tmp/r2e-oracle-verified/stop-e2b-after-batch` 和 `/tmp/r2e-oracle-verified/stop-docker-tail-after-batch`，两个执行器会在各自当前批次后停止。确认进程退出，再运行 `checkpoint_r2e.py` 保存三个区间的所有已完成结果。
 
 ## 文件对应的代码
@@ -105,6 +112,7 @@ nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent
 | `oracle-e2b.yaml`、`e2b_dns_proxy.py`、`run_e2b_oracle.py` | 第 6 步以 E2B 模板运行中间区间；在内部 DNS 受限的节点转发 E2B 请求 |
 | `uni_agent_e2b_rebuild.patch` | 第 6 步修复 E2B 失败模板存在但不可启动时的重建逻辑 |
 | `uni_agent_pandas_pytest.patch` | 第 6 步修复 pandas 镜像的 pytest 配置兼容问题 |
+| `retry_invalid_docker_tail.py` | 只重测无 pytest 输出的 Docker 结果，并保留已通过任务 |
 | `run_docker_tail.py` | 第 6 步在 Docker Hub 拉取限额内运行末尾区间 |
 | `checkpoint_r2e.py`、`checkpoints/` | 预约结束前打包和校验续跑所需的任务数据、全部已完成批次结果与日志 |
 | `summarize_results.py` | 第 4、5 步核对数量和 reward，保存失败详情 |

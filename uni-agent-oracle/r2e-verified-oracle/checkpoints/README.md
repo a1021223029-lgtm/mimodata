@@ -24,3 +24,5 @@ nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent
 ```
 
 如果最终备份尚未生成，将目录名换为 `2026-12-10-1815`，并只运行上级 README 第 5 步的 Docker 执行器。最终备份恢复时，需要在新机器上重新配置 `/home/chushi/.config/e2b/api_key`（权限 `600`）；密钥从不提交到 Git。各执行器按自己的批次目录中的 `results.json` 跳过完成的任务。三个 `stop-...` 文件是保存检查点时使用的停止开关，恢复前必须移除。调度日志会被新运行覆盖；旧日志仍在压缩包中。
+
+恢复后先按上级 README 的 `retry_invalid_docker_tail.py` 命令重测 rows 4128–4159 中无有效 pytest 输出的任务，再继续 Docker tail 后续批次。检查点包含原始失败批次、单条复现日志和重测结果。
