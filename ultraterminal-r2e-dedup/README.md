@@ -64,6 +64,24 @@ python ultraterminal-r2e-dedup/materialize.py --output-dir /scratch/r2e-filtered
 
 这条命令在 `mimodata` 仓库根目录执行；完成后只使用 `/scratch/r2e-filtered/r2e_verified_dedup_train.parquet` 或同目录的 `r2e_verified_dedup_uni_agent.parquet`。如果要求网络上也只下载筛后的 4,517 条，必须先将筛后 Parquet 发布到一个新的、获准再分发的 HF 数据集仓库；当前仓库没有这样的远程地址，不能给出真实可用的直接下载命令。
 
+### 已读取原始 R2E 后的最短筛法
+
+在 `mimodata` 根目录运行以下 Python 代码，按原始行号剔除 5 条：
+
+```python
+import json
+from pathlib import Path
+from datasets import load_dataset
+
+drop = {x["row_index"] for x in json.loads(Path("ultraterminal-r2e-dedup/exclusions.json").read_text(encoding="utf-8"))}
+raw = load_dataset("PrimeIntellect/R2E-Gym-Subset-Verified", revision="b91b703c6e6d4000e609b931bafad193d226ebe0", split="train")
+filtered = raw.select([i for i in range(len(raw)) if i not in drop])
+assert len(filtered) == 4517
+filtered.to_parquet("r2e-filtered.parquet")
+```
+
+这是最短示例；正式生成建议运行 `materialize.py`，它还会逐项验证被排除行的仓库名和完整提交，防止源数据版本错位。
+
 ## Oracle / NOP 测试
 
 固定的 [Uni-Agent 提交 `57968542`](https://github.com/verl-project/uni-agent/tree/57968542cab253bb02db7c323b20431eb899c538) 支持 R2E Oracle；NOP 需要先在该 checkout 应用 [补丁](r2e-nop.patch)：
