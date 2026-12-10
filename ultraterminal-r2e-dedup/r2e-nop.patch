@@ -1,0 +1,28 @@
+diff --git a/uni_agent/tasks/r2e_gym/task.py b/uni_agent/tasks/r2e_gym/task.py
+--- a/uni_agent/tasks/r2e_gym/task.py
++++ b/uni_agent/tasks/r2e_gym/task.py
+@@ -119,5 +119,9 @@ class R2EGymTaskConfig(TaskConfig):
+         default=False,
+         description="Oracle mode: skip the agent and score the dataset's gold patch directly.",
+     )
++    run_nop_solution: bool = Field(
++        default=False,
++        description="NOP mode: score the unchanged repository without launching an agent.",
++    )
+     setup_timeout: float = Field(default=300.0, description="R2E image normalization timeout in seconds.")
+     eval_timeout: float = Field(default=300.0, description="R2E test timeout in seconds.")
+@@ -131,5 +135,7 @@ class R2EGymTask(Task):
+     async def run(self) -> TaskResult:
+         cfg: R2EGymTaskConfig = self.config  # type: ignore[assignment]
+         sample = cfg.metadata
++        if cfg.run_oracle_solution and cfg.run_nop_solution:
++            raise ValueError("Oracle and NOP modes cannot both be enabled")
+         if cfg.sandbox.image is None and isinstance(sample, dict) and sample.get("docker_image"):
+             cfg.sandbox.image = str(sample["docker_image"])
+@@ -166,4 +172,6 @@ class R2EGymTask(Task):
+                     raise RuntimeError(f"failed to apply R2E-Gym gold patch for {instance_id}: {detail}")
+                 finished = True
++            elif cfg.run_nop_solution:
++                finished = True
+             else:
+                 agent = self.build_agent()

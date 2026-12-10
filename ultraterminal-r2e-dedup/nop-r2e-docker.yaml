@@ -1,0 +1,11 @@
+- name: r2e_gym
+  run_nop_solution: true
+  agent:
+    name: react
+  sandbox:
+    provider: docker
+    runtime_timeout: 3600
+    sandbox_kwargs:
+      pull_timeout: 1800
+  setup_timeout: 300
+  eval_timeout: 600

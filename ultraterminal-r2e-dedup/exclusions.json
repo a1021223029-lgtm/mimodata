@@ -1,0 +1,52 @@
+[
+  {
+    "row_index": 1077,
+    "repo_name": "numpy",
+    "commit_hash": "682a6910ad8be25afc2e449f12b87c1c291dd1d1",
+    "reason": "semantic_overlap_quarantine",
+    "review_reason": "Same IRR no-real-solution behavior as UltraTerminal tasksmith-eb64d1312ca8; numpy and numpy_financial have related implementation lineage; conservatively quarantine.",
+    "ultra_task_ids": [
+      "tasksmith-eb64d1312ca8"
+    ]
+  },
+  {
+    "row_index": 1233,
+    "repo_name": "numpy",
+    "commit_hash": "3fdf3270e6f47e65d8a8b4d995fc21f9b64650ee",
+    "reason": "semantic_overlap_quarantine",
+    "review_reason": "Same IRR no-real-solution behavior as UltraTerminal tasksmith-eb64d1312ca8; numpy and numpy_financial have related implementation lineage; conservatively quarantine.",
+    "ultra_task_ids": [
+      "tasksmith-eb64d1312ca8"
+    ]
+  },
+  {
+    "row_index": 3829,
+    "repo_name": "pandas",
+    "commit_hash": "0ecd0ec25d77797674f1b41dee6075d6107b2a22",
+    "reason": "semantic_overlap_quarantine",
+    "review_reason": "Same pandas Categorical.min/max numeric_only deprecation behavior as UltraTerminal format-code-task-002208.",
+    "ultra_task_ids": [
+      "format-code-task-002208"
+    ]
+  },
+  {
+    "row_index": 4228,
+    "repo_name": "pandas",
+    "commit_hash": "70ca24680d3e51fa4b957366e8093b3cc755462d",
+    "reason": "semantic_overlap_quarantine",
+    "review_reason": "Same pandas Categorical min/max missing-value and skipna code path as UltraTerminal format-code-task-002208; conservatively quarantine.",
+    "ultra_task_ids": [
+      "format-code-task-002208"
+    ]
+  },
+  {
+    "row_index": 4401,
+    "repo_name": "pandas",
+    "commit_hash": "29008f5664c07e74c2c83cffb75fc004341bb27c",
+    "reason": "semantic_overlap_quarantine",
+    "review_reason": "Same pandas Categorical min/max with missing values and numeric_only behavior as UltraTerminal format-code-task-002208.",
+    "ultra_task_ids": [
+      "format-code-task-002208"
+    ]
+  }
+]
