@@ -4,6 +4,8 @@
 
 通过 uni-agent 在 E2B 或 Docker 里运行 Harbor Oracle 和 NOP，见[单条验证与按任务 ID 批量运行](uni-agent-oracle/ultraterminal/README.md)和[压缩包与目录输入说明](uni-agent-oracle/README.md)。
 
+E2B 沙箱缺少任务输入或工作目录时，见 [Dockerfile 构建问题的复现和修复](uni-agent-oracle/ultraterminal/README.md#e2b-跳过任务-dockerfile-的复现和修复)。
+
 MIMOv2.6-rl-oss有五个subset，接下来对它们进行拆解
 ## code
 code共2,602条，其中预测为feature的任务1,300条，bugfix任务1,302条，约各占50%。任务的编程语言自动分类如下：
