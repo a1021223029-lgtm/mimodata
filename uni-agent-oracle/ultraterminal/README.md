@@ -28,31 +28,16 @@ python -c 'import sys,tarfile; tarfile.open(sys.argv[1], "r:gz").extractall(sys.
 
 task_root="$run/staged/tasks"
 export PYTHONPATH="$checkout${PYTHONPATH:+:$PYTHONPATH}"
+export HF_HOME="$run/hf"
+export RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)"
+export TMPDIR="$run/tmp"
+mkdir -p "$TMPDIR"
+unset RAY_ADDRESS
 ```
 
 摘要固定所使用的公开归档版本。任务目录、日志和 Docker 挂载源放在节点的 `/tmp` 或 scratch，避免挂载 `/home/chushi`。如果已经有一批已审阅的本地 Harbor 任务，把 `task_root` 换成它们的父目录即可。预处理器递归查找 `task.toml`，用任务目录的绝对路径写出 Parquet，不需要 manifest。索引建好后应保留任务目录。
 
-在 Bash 中定义下面的函数。两个步骤都使用同一个上游推理脚本，区别只有 agent 配置和输出目录。`--base-url` 是入口要求的占位参数。Oracle 和 NOP 不需要模型服务。
-
-```bash
-eval_agent() (
-  set -e
-  local agent="$1" parquet="$2" output="$3" concurrency="$4"
-  mkdir -p "$output/tmp"
-  unset RAY_ADDRESS
-  export NUM_WORKERS="${NUM_WORKERS:-4}"
-  export TMPDIR="$output/tmp" HF_HOME="$run/hf"
-  export RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)"
-  export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
-  python "$tools_dir/parallel_infer_api.py" \
-    --data-path "$parquet" \
-    --task-config "$tools_dir/$agent-docker.yaml" \
-    --base-url http://unused.invalid/v1 \
-    --concurrency "$concurrency" \
-    --log-dir "$output/logs" \
-    --result-path "$output/results.json"
-)
-```
+Oracle 和 NOP 都不需要模型服务。下面命令里的 `--base-url` 是上游入口要求的占位参数。
 
 ## 单条验证
 
@@ -63,38 +48,73 @@ task_id=cedar_authorization-0062a76719bc2b2148d7
 python "$tools_dir/harbor_preprocess.py" \
   --task-root "$task_root/$task_id" \
   --local-save-dir "$run/single-index"
+```
+
+用同一个 Parquet 各跑一次。输出目录的名字分别是 `single-oracle` 和 `single-nop`。
+
+```bash
 parquet="$run/single-index/harbor_$task_id.parquet"
 
-eval_agent oracle "$parquet" "$run/single-oracle" 1
-eval_agent nop "$parquet" "$run/single-nop" 1
+for agent in oracle nop; do
+  mkdir -p "$run/single-$agent"
+  python "$tools_dir/parallel_infer_api.py" \
+    --data-path "$parquet" \
+    --task-config "$tools_dir/$agent-docker.yaml" \
+    --base-url http://unused.invalid/v1 \
+    --concurrency 1 \
+    --log-dir "$run/single-$agent/logs" \
+    --result-path "$run/single-$agent/results.json"
+done
 ```
 
 在各自的 `results.json` 中，两次 trial 都应有 `eval_completed: true`。Oracle 预期 `reward: 1.0`，NOP 预期 `reward: 0.0`。NOP 的 `resolved: false` 是空白提交被 verifier 拒绝的正常结果。
 
 ## 批量运行
 
-把 `--task-root` 指向整个已选批次的父目录。预处理只跑一次，两轮复用同一份 Parquet。下面并行启动两轮，各 24 个 in-flight trial，共最多 48 个。根据节点的 Docker 启动能力调整并发。高并发下若出现网络隔离能力探测超时，降低并发再跑。`NUM_WORKERS=8` 是每轮的 Ray worker 上限。
+### 1. 生成整批 Parquet
+
+把 `--task-root` 指向整个批次的父目录。上面的归档解出来的父目录名是 `tasks`，所以输出叫 `harbor_tasks.parquet`。用其他目录时，以预处理命令最后打印的输出路径为准。
 
 ```bash
 python "$tools_dir/harbor_preprocess.py" \
   --task-root "$task_root" \
   --local-save-dir "$run/index"
-parquet=$(find "$run/index" -maxdepth 1 -name 'harbor_*.parquet' -print -quit)
-test -n "$parquet"
-
-mkdir -p "$run/oracle" "$run/nop"
-export NUM_WORKERS=8
-eval_agent oracle "$parquet" "$run/oracle" 24 >"$run/oracle/driver.log" 2>&1 &
-oracle_pid=$!
-sleep 3
-eval_agent nop "$parquet" "$run/nop" 24 >"$run/nop/driver.log" 2>&1 &
-nop_pid=$!
-wait "$oracle_pid"; oracle_status=$?
-wait "$nop_pid"; nop_status=$?
-printf 'Oracle driver exit: %s\nNOP driver exit: %s\n' "$oracle_status" "$nop_status"
 ```
 
-复用其他数据集时，输入可以是一个 Harbor 任务目录、一批已审阅的任务目录，或已经生成且路径仍有效的 uni-agent Parquet。后一种情况从 `eval_agent` 开始即可。每次使用新的输出目录，让两轮 trial 日志和结果独立保存。
+### 2. 跑 Oracle
+
+每轮内部可以并发。本例最多同时跑 24 道题，完成后保存结果再启动下一轮。
+
+```bash
+parquet="$run/index/harbor_tasks.parquet"
+export NUM_WORKERS=8
+
+mkdir -p "$run/oracle"
+python "$tools_dir/parallel_infer_api.py" \
+  --data-path "$parquet" \
+  --task-config "$tools_dir/oracle-docker.yaml" \
+  --base-url http://unused.invalid/v1 \
+  --concurrency 24 \
+  --log-dir "$run/oracle/logs" \
+  --result-path "$run/oracle/results.json"
+```
+
+### 3. 跑 NOP
+
+复用同一份 Parquet，把配置换成 `nop-docker.yaml`，输出到 `nop/`。Harbor 会为 NOP 创建独立的 trial。
+
+```bash
+mkdir -p "$run/nop"
+python "$tools_dir/parallel_infer_api.py" \
+  --data-path "$parquet" \
+  --task-config "$tools_dir/nop-docker.yaml" \
+  --base-url http://unused.invalid/v1 \
+  --concurrency 24 \
+  --log-dir "$run/nop/logs" \
+  --result-path "$run/nop/results.json"
+```
+
+复用其他数据集时，更换第 1 步的任务目录。已有可用的 uni-agent Parquet 时，从第 2 步开始，把 `parquet` 指向你的文件。高并发下出现 Docker 探测超时，可以降低 `--concurrency`，用新的输出目录重跑受影响的 trial。
 
 ### 汇总结果
 
@@ -115,4 +135,4 @@ jq -sr '
 ' "$run/oracle/results.json" "$run/nop/results.json" > "$run/pair-results.tsv"
 ```
 
-同时核对两份 `results.json` 的 `summary.total_rollouts` 是否都等于 Parquet 行数。`driver.log` 可用来定位驱动错误，各 trial 的日志在对应的 `logs/` 目录。`unexpected_reward` 表示 verifier 执行成功但分数不符合该轮预期。
+同时核对两份 `results.json` 的 `summary.total_rollouts` 是否都等于 Parquet 行数。运行进度显示在终端，各 trial 的日志在对应的 `logs/` 目录。`unexpected_reward` 表示 verifier 执行成功但分数不符合该轮预期。
