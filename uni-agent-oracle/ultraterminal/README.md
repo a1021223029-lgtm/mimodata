@@ -343,3 +343,61 @@ done
 ```
 
 对照 `eval_completed` 和 `reward`。用 Harbor 0.28.0 和 E2B 验证时，默认 Oracle 因找不到输入文件而返回 `eval_completed=false`。强制构建后，Oracle 返回 `true / 1.0`，NOP 返回 `true / 0.0`。缺少输入文件的具体报错位于默认 Oracle 的 `logs/`。
+
+## UltraTerminal 任务缺少 pytest
+
+### 原因、责任和修复
+
+这次故障在作业 401926 上使用 uni-agent、Harbor 0.28.0 和 E2B 时发现。受影响任务的 `tests/test.sh` 通过 `python3 -I -m pytest` 运行评分，但任务环境没有为这个 Python 安装 `pytest`。例如 `cli-csv-schema-etl` 的 Dockerfile 会准备工作目录和输入文件，却没有安装 `pytest`。评分日志报 `/usr/local/bin/python3: No module named pytest`。评分脚本仍写出 `0.0` 并正常退出，所以原始 Oracle 输出看起来像参考解未通过。这个分数应归为**执行错误**。
+
+| 问题 | 修复责任 | 修复方法 |
+| --- | --- | --- |
+| 任务环境缺少评分依赖 | UltraTerminal 任务包维护者 | 在任务的 `environment/Dockerfile` 中安装并验证 `pytest`。如果发布预构建镜像，也要重建镜像并更新 `task.toml` 中的引用。 |
+| 评分脚本把依赖缺失记为零分 | UltraTerminal 评分脚本维护者 | 在写入默认分数前检查评分依赖。检查失败时让 verifier 报执行错误并且不写 reward。评分真正执行并判定任务未完成时才写 `0.0`。 |
+| Harbor 选用的 E2B 模板未包含任务 Dockerfile 的修改 | 使用预构建镜像的运行配置 | 让 Harbor 使用更新后的镜像，或按[上一节](#e2b-跳过任务-dockerfile-的复现和修复)应用补丁，并在 Oracle 和 NOP 的任务 YAML 中开启 `harbor_force_build: true`。 |
+
+已验证的依赖修复是在受影响任务的 Dockerfile 构建阶段加入以下命令。安装和验证使用评分脚本调用的同一个 Python。
+
+```dockerfile
+RUN python3 -m pip install --no-cache-dir pytest==8.4.2 \
+    && python3 -I -m pytest --version
+```
+
+这批复跑使用作业节点上的任务副本，任务包的上游版本仍以数据集发布内容为准。评分脚本的错误处理是给上游的修复建议。当前汇总根据原始评分日志，将确认缺少 `pytest` 的旧结果标成执行错误，再用有效复跑结果更新任务状态。
+
+### 受影响任务和复跑结果
+
+截至 2026-12-10 16:35（北京时间），已从本次 Oracle 评分日志确认 30 条任务出现此故障，均属于 `frontier_synth`。这 30 条原始 Oracle 都记录为 `0.0`，补齐依赖后均复跑通过，得分 `1.0`。其中 `cli-csv-schema-etl` 的 9 个 pytest 测试全部通过。截至这个快照，这 30 条在本次汇总中尚无 NOP 出分记录。
+
+| Task ID | 原始 Oracle | 修复后 Oracle | NOP |
+| --- | --- | --- | --- |
+| `build-cache-cas` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cas-patch-store` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-btree-index-tool` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-circuit-breaker-sim` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-crdt-state-merge` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-csv-schema-etl` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-dns-zone-compiler` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-event-rule-router` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-feature-matrix-eval` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-invoice-tax-engine` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-ledger-reconciler` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-log-query-dsl` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-makefile-task-exec` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-mvcc-kv-snapshot` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-pii-redact-policy` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-raft-log-sim` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-shipment-route-plan` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-sql-query-planner` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-tar-manifest-pack` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-toml-env-overlay` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-unified-diff-patch` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-wheel-dep-solver` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cli-workflow-dag-state` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `cron-dep-scheduler` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `dag-tx-runner` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `etl-lineage-catalog` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `ledger-quota-enforcer` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `media-audio-biquad-dsp` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `media-color-palette-wcag` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
+| `media-color-palette-wcag-evolved-v2` | `0.0`（评分未启动） | `1.0`（通过） | 尚未出分 |
