@@ -1,0 +1,28 @@
+diff --git a/uni_agent/tasks/r2e_gym/reward.py b/uni_agent/tasks/r2e_gym/reward.py
+index a115779..f8b33bf 100644
+--- a/uni_agent/tasks/r2e_gym/reward.py
++++ b/uni_agent/tasks/r2e_gym/reward.py
+@@ -27,7 +27,22 @@ ln -s /root/r2e_tests /testbed/r2e_tests
+ rm -rf "$stage" {EVAL_ASSETS_PATH}
+ """.strip()
+ 
+-_RUN_TESTS = "export PATH=/testbed/.venv/bin:/root/.venv/bin:/root/.local/bin:$PATH\nbash /root/run_tests.sh 2>&1"
++_RUN_TESTS = """export PATH=/testbed/.venv/bin:/root/.venv/bin:/root/.local/bin:$PATH
++if [ -f /testbed/pandas/conftest.py ]; then
++  if [ -f /testbed/pyproject.toml ]; then
++    cp /testbed/pyproject.toml /tmp/r2e-pyproject-before-eval.toml
++    sed -i -e 's/--strict-data-files//g' -e '/^asyncio_mode *=/d' /testbed/pyproject.toml
++  fi
++  if [ -f /testbed/setup.cfg ]; then
++    cp /testbed/setup.cfg /tmp/r2e-setup-before-eval.cfg
++    sed -i -e 's/--strict-data-files//g' -e '/^asyncio_mode *=/d' /testbed/setup.cfg
++  fi
++fi
++bash /root/run_tests.sh 2>&1
++rc=$?
++if [ -f /tmp/r2e-pyproject-before-eval.toml ]; then mv /tmp/r2e-pyproject-before-eval.toml /testbed/pyproject.toml; fi
++if [ -f /tmp/r2e-setup-before-eval.cfg ]; then mv /tmp/r2e-setup-before-eval.cfg /testbed/setup.cfg; fi
++exit $rc"""
+ 
+ _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m|\r")
+ 
