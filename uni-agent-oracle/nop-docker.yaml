@@ -1,0 +1,5 @@
+- name: harbor
+  agent:
+    name: nop
+  harbor_env: docker
+  add_model_host_to_allowlist: false

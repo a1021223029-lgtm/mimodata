@@ -1,5 +1,7 @@
 # 用 uni-agent 跑 Harbor Oracle
 
+UltraTerminal 的单条验证、完整授权策略批次和结果对照，见 [UltraTerminal README](ultraterminal/README.md)。
+
 要整批验证 UltraCyber `train` 的授权策略任务，请直接看[批量验证 UltraCyber train 授权策略](#批量验证-ultracyber-train-授权策略)。
 
 在分配的 Linux 作业节点上运行。`prepare_tasks.py` 根据传入的 manifest 选择已审阅的任务并生成 Parquet。示例 manifest 包含两条 UltraCyber `dev_100` 防御性修复任务。其他数据集使用自己的清单即可。
