@@ -94,7 +94,9 @@ python "$entrypoint" \
 
 两轮结束后，按 [汇总结果](ultraterminal/README.md#汇总结果)生成同一份逐任务 TSV。长期留档时，将报告、`results.json` 和需要保留的日志复制到持久存储。
 
-## 盘点 UltraCyber train 的授权策略任务
+## 单独盘点 UltraCyber train 的授权策略任务
+
+本节只针对 UltraCyber 的 `train/authorization_policy`。直接运行 UltraTerminal 时，请用 [UltraTerminal 的单条和批量流程](ultraterminal/README.md)，按它自己的任务文件和任务 ID 选取批次。
 
 `batch_authorization.py` 负责把 UltraCyber 训练索引与已发布的授权策略包匹配，并报告缺包。以下命令使用固定版本的索引进行盘点和预处理，再进入上面的 [用 Parquet 直接运行](#用-parquet-直接运行)。若有维护者提供并已审阅的补充包，可以给第二条预处理命令同时加上 `--reviewed-tasks-dir` 和 `--manifest`。
 
@@ -120,4 +122,4 @@ python "$tools_dir/batch_authorization.py" \
 parquet="$batch/prepared/tasks.parquet"
 ```
 
-历史盘点在这个索引快照中找到 4,623 条授权策略任务，公开任务包覆盖 807 条。其余 3,816 条的索引指向历史运行目录，公开文件树中没有对应的归档映射。发布方当时能够在原运行环境中取得这些任务文件。看本次盘点的 `tasks.csv` 和 `summary.json` 可以区分缺映射、下载或校验错误以及准备成功的任务。[UltraCyber 训练索引](https://huggingface.co/datasets/harness-hub/UltraCyber/blob/v1.2-multifile-clean/data/train.jsonl) · [UltraTerminal 授权策略归档](https://huggingface.co/datasets/harness-hub/UltraTerminal/blob/main/bundles/cyber-authorization.tar.gz)
+2026-12-10 核对 UltraCyber 公开 `main` 快照时，`train/authorization_policy` 有 4,623 条。UltraTerminal 自己发布的授权策略归档包含 1,000 条，其中 807 条的任务 ID 与这份 UltraCyber 索引重合。剩余 3,816 条是 UltraCyber 的三个合成策略来源，索引保留了当时的 `runs/...` 路径。在本次检查的公开树和授权归档中没有找到这些条目的任务包映射。看 `tasks.csv` 和 `summary.json` 可以区分缺映射、下载或校验错误以及准备成功的任务。[UltraCyber 公开训练索引快照](https://huggingface.co/datasets/harness-hub/UltraCyber/blob/8bb5d94c2bdf27fccf1bb4da6fe74e9b0173a336/data/train.jsonl) · [UltraCyber 公开文件树](https://huggingface.co/datasets/harness-hub/UltraCyber/tree/8bb5d94c2bdf27fccf1bb4da6fe74e9b0173a336) · [UltraTerminal 授权策略归档](https://huggingface.co/datasets/harness-hub/UltraTerminal/blob/main/bundles/cyber-authorization.tar.gz)
