@@ -1,93 +1,85 @@
 # R2E Verified 筛后数据的 Oracle
 
-本目录用 [UltraTerminal 全量筛重结果](../../ultraterminal-r2e-dedup/README.md)中的 5 条排除记录，从固定版本的 R2E `train` 生成 **4,517** 条任务，然后用固定版本的 Uni-Agent 执行金标准补丁及测试。这里只运行 Oracle，不调用模型，也不需要 GPU。
+本目录按 [UltraTerminal 全量筛重结果](../../ultraterminal-r2e-dedup/README.md)排除 5 条 R2E 数据，从固定版本的 `train` 生成 **4,517 条** Oracle 任务。Oracle 应用金标准补丁并运行测试，不调用模型，也不需要 GPU。
 
-以下绝对路径针对已核对过的作业节点 `chushi@smci355-ccs-aus-n04-09.cs-aus.dcgpu`：
+以下命令针对 `chushi@smci355-ccs-aus-n04-09.cs-aus.dcgpu`，直接使用绝对路径。任务数据、Hugging Face 缓存和运行结果写在 `/tmp/r2e-oracle-verified`，不会进入 Git。代码所在目录是 `/home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle`。
 
-| 用途 | 绝对路径 |
-| --- | --- |
-| 本目录 | `/home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle` |
-| Uni-Agent 固定版本 | `/home/chushi/uni-agent-r2e-57968542` |
-| Python 虚拟环境 | `/home/chushi/r2e-oracle-venv` |
-| 筛后数据与运行结果 | `/tmp/r2e-oracle-verified` |
+## 1. 检出 mimodata
 
-该节点有 `/usr/bin/python3.12` 和 Docker；截至编写时尚未检出 `/home/chushi/mimodata`。以下步骤会创建它。所有原始 HF 缓存、Parquet、Docker 日志和结果都留在节点上，不提交到 Git。
-
-## 第一步：在节点检出代码
+从本机登录，在作业节点执行：
 
 ```bash
 ssh chushi@smci355-ccs-aus-n04-09.cs-aus.dcgpu
 git clone https://github.com/a1021223029-lgtm/mimodata.git /home/chushi/mimodata
 ```
 
-这一步取到本目录的全部脚本和筛重清单。已存在该检出时，在节点运行 `git -C /home/chushi/mimodata pull --ff-only`。
+如果 `/home/chushi/mimodata` 已经存在，改为执行 `git -C /home/chushi/mimodata pull --ff-only`。这一步取得本目录的脚本、Oracle 配置和筛重清单。
 
-## 第二步：安装运行环境
+## 2. 安装固定版本 Uni-Agent 与 Python 依赖
 
 ```bash
-bash /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/setup.sh
+git clone --filter=blob:none --single-branch --branch dsv4f_recipe https://github.com/verl-project/uni-agent.git /home/chushi/uni-agent-r2e-57968542
+git -C /home/chushi/uni-agent-r2e-57968542 checkout --detach 57968542cab253bb02db7c323b20431eb899c538
+/usr/bin/python3.12 -m venv /home/chushi/r2e-oracle-venv
+/home/chushi/r2e-oracle-venv/bin/python -m pip install --upgrade pip
+/home/chushi/r2e-oracle-venv/bin/python -m pip install -r /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/requirements.txt
+PYTHONPATH=/home/chushi/uni-agent-r2e-57968542 /home/chushi/r2e-oracle-venv/bin/python -c 'import ray; from uni_agent.tasks.r2e_gym.task import R2EGymTask; print("R2E Oracle imports OK")'
+docker info --format 'Docker {{.ServerVersion}}, data root {{.DockerRootDir}}'
 ```
 
-代码执行顺序：
+这里的代码依次是 Git 检出、Python 虚拟环境、`requirements.txt` 安装、导入检查和 Docker 检查。固定 checkout 提供运行时的 `uni_agent.tasks.r2e_gym.task` 与 `reward` 实现。`/home/chushi/uni-agent-r2e-57968542` 已存在时，跳过克隆，先用 `git -C /home/chushi/uni-agent-r2e-57968542 rev-parse HEAD` 确认提交一致。
 
-1. `setup.sh` 将 Uni-Agent 的 `dsv4f_recipe` 分支检出到 `/home/chushi/uni-agent-r2e-57968542`，再固定到提交 `57968542cab253bb02db7c323b20431eb899c538`。若该目录已存在但版本不符，脚本会停止。
-2. `/usr/bin/python3.12` 在 `/home/chushi/r2e-oracle-venv` 建立虚拟环境，并按本目录的 `requirements.txt` 安装数据读取、Ray 和 Uni-Agent 运行所需的包。
-3. 脚本导入上游 `uni_agent.tasks.r2e_gym.task.R2EGymTask` 检查依赖，再检查 Docker 服务。运行时 Uni-Agent 的代码来自上述固定 checkout；本目录只收纳本次专用脚本和推理入口。
-
-## 第三步：生成筛后任务 Parquet
+## 3. 下载原始 R2E 并生成筛后 Parquet
 
 ```bash
-bash /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/prepare.sh
+mkdir -p /tmp/r2e-oracle-verified/data /tmp/r2e-oracle-verified/huggingface
+HF_HOME=/tmp/r2e-oracle-verified/huggingface /home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/prepare_r2e.py --output-dir /tmp/r2e-oracle-verified/data --uni-agent
+/home/chushi/r2e-oracle-venv/bin/python -c 'import pyarrow.parquet as pq; p="/tmp/r2e-oracle-verified/data/r2e_verified_dedup_uni_agent.parquet"; n=pq.ParquetFile(p).metadata.num_rows; assert n == 4517, n; print(n)'
 ```
 
-`prepare.sh` 调用本目录的 `prepare_r2e.py`。该 Python 脚本从 Hugging Face 固定 revision `b91b703c6e6d4000e609b931bafad193d226ebe0` 读取 R2E 的全部 **4,522** 条 `train`，读取本目录的 `exclusions.json`、`report.json`、`review-decisions.json` 和 `candidate_pairs.csv`，逐项核对 5 条排除项的原始行号、仓库名及完整提交。随后它用 `get_gold_patch()` 从提交元数据还原每条任务的金标准补丁，生成 Uni-Agent Task Config。
+`prepare_r2e.py` 从 Hugging Face 固定 revision `b91b703c6e6d4000e609b931bafad193d226ebe0` 读取 R2E `train` 的 4,522 条数据，使用同目录的 `exclusions.json`、`report.json`、`review-decisions.json` 和 `candidate_pairs.csv` 核对筛重裁决，检查排除项的原始行号、仓库名和完整提交，再用 `get_gold_patch()` 还原金标准补丁并写出：
 
-输出：
+- `/tmp/r2e-oracle-verified/data/r2e_verified_dedup_train.parquet`：保留原始字段的 4,517 行；
+- `/tmp/r2e-oracle-verified/data/r2e_verified_dedup_uni_agent.parquet`：包含镜像、题目、补丁和期望测试状态的 4,517 条 Uni-Agent 任务。
 
-- `/tmp/r2e-oracle-verified/data/r2e_verified_dedup_train.parquet`：保留原始字段的 4,517 行。
-- `/tmp/r2e-oracle-verified/data/r2e_verified_dedup_uni_agent.parquet`：包含 Docker 镜像、题目、金标准补丁和期望测试状态的 4,517 条 Oracle 任务。
+HF 没有单独发布筛后数据集；首次执行仍需从 HF 读取完整原始数据，再在本地排除 5 条。
 
-首次运行仍会从 HF 传输完整原始数据，再在本地排除 5 行。HF 当前没有独立发布的筛后数据集，因此无法只从网络下载这 4,517 行。
-
-## 第四步：先跑一条 Oracle
+## 4. 只跑第一条 Oracle
 
 ```bash
-bash /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run-oracle.sh smoke 1
+test ! -e /tmp/r2e-oracle-verified/smoke/results.json
+mkdir -p /tmp/r2e-oracle-verified/smoke/tmp /tmp/r2e-oracle-verified/smoke/logs /tmp/uaray-r2e-smoke
+env -u RAY_ADDRESS PYTHONPATH=/home/chushi/uni-agent-r2e-57968542 HF_HOME=/tmp/r2e-oracle-verified/huggingface TMPDIR=/tmp/r2e-oracle-verified/smoke/tmp RAY_TMPDIR=/tmp/uaray-r2e-smoke NUM_WORKERS=1 /home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/parallel_infer_api.py --data-path /tmp/r2e-oracle-verified/data/r2e_verified_dedup_uni_agent.parquet --task-config /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/oracle-docker.yaml --base-url http://unused.invalid/v1 --limit 1 --concurrency 1 --log-dir /tmp/r2e-oracle-verified/smoke/logs --result-path /tmp/r2e-oracle-verified/smoke/results.json
+/home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/summarize_results.py --results /tmp/r2e-oracle-verified/smoke/results.json --output /tmp/r2e-oracle-verified/smoke/summary.json --expected 1
 cat /tmp/r2e-oracle-verified/smoke/summary.json
 ```
 
-`run-oracle.sh` 使用同目录的 `parallel_infer_api.py` 原样副本和 `oracle-docker.yaml`，从上一步的 Uni-Agent Parquet 只选第一条，启动 1 个 Ray worker 与 Docker trial。YAML 的 `run_oracle_solution: true` 使固定版本的 `uni_agent.tasks.r2e_gym.task.R2EGymTask.run()` 跳过模型，向 `/testbed` 应用金标准补丁；`uni_agent.tasks.r2e_gym.reward.compute_reward()` 运行镜像自带的测试并对照期望状态。推理入口代码的上游许可证见本目录 `LICENSE.uni-agent`。
+`parallel_infer_api.py` 是固定版本 Uni-Agent 推理入口的副本；`oracle-docker.yaml` 将 `run_oracle_solution` 设为 `true`。运行时 `R2EGymTask.run()` 跳过 agent、向容器中的 `/testbed` 应用金标准补丁，`compute_reward()` 运行镜像里的测试并对照期望状态。`--base-url` 仅满足通用入口的参数校验，不会调用该地址。`summarize_results.py` 检查 1 条结果并写出 `summary.json`；`all_passed` 应为 `true`。逐题详情保存在 `results.json` 和 `logs/`。
 
-`run-oracle.sh` 最后调用 `summarize_results.py`，检查结果条数及 reward，并写出：
+## 5. 全量跑 4,517 条 Oracle
 
-- `/tmp/r2e-oracle-verified/smoke/results.json`：逐题原始结果；
-- `/tmp/r2e-oracle-verified/smoke/summary.json`：通过数和失败详情；
-- `/tmp/r2e-oracle-verified/smoke/driver.log`、`logs/`：驱动和任务日志。
-
-单条通过时 `all_passed` 为 `true`。脚本在结果已存在时停止，避免覆盖先前运行。
-
-## 第五步：跑全量 Oracle
-
-先确认 smoke 的 `all_passed` 为 `true`，再运行：
+确认 `/tmp/r2e-oracle-verified/smoke/summary.json` 的 `all_passed` 为 `true` 后执行：
 
 ```bash
-bash /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run-oracle.sh full 2
+/home/chushi/r2e-oracle-venv/bin/python -c 'import json; assert json.load(open("/tmp/r2e-oracle-verified/smoke/summary.json"))["all_passed"]'
+test ! -e /tmp/r2e-oracle-verified/full/results.json
+mkdir -p /tmp/r2e-oracle-verified/full/tmp /tmp/r2e-oracle-verified/full/logs /tmp/uaray-r2e-full
+env -u RAY_ADDRESS PYTHONPATH=/home/chushi/uni-agent-r2e-57968542 HF_HOME=/tmp/r2e-oracle-verified/huggingface TMPDIR=/tmp/r2e-oracle-verified/full/tmp RAY_TMPDIR=/tmp/uaray-r2e-full NUM_WORKERS=2 /home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/parallel_infer_api.py --data-path /tmp/r2e-oracle-verified/data/r2e_verified_dedup_uni_agent.parquet --task-config /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/oracle-docker.yaml --base-url http://unused.invalid/v1 --concurrency 2 --log-dir /tmp/r2e-oracle-verified/full/logs --result-path /tmp/r2e-oracle-verified/full/results.json
+/home/chushi/r2e-oracle-venv/bin/python /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/summarize_results.py --results /tmp/r2e-oracle-verified/full/results.json --output /tmp/r2e-oracle-verified/full/summary.json --expected 4517
 cat /tmp/r2e-oracle-verified/full/summary.json
 ```
 
-同一个 `run-oracle.sh` 这次不传 `--limit`，对全部 4,517 行执行 Oracle，并发为 2。输出到 `/tmp/r2e-oracle-verified/full/results.json`、`summary.json`、`driver.log` 和 `logs/`。每条数据的 Docker 镜像不同，扩大并发前请检查 Docker 数据盘容量。
+这一步复用同一份 Parquet 和代码，但不传 `--limit`，并发为 2。每条任务可能拉取不同 Docker 镜像；全量启动前查看 Docker 数据盘容量。结果在 `/tmp/r2e-oracle-verified/full/results.json`、`summary.json` 和 `logs/`。`summarize_results.py` 用 reward 是否达到 1 判断通过；`eval_completed: false` 不单独代表基础设施故障，因为 R2E 预期测试也可能退出非零。
 
-`summarize_results.py` 用 `reward == 1` 判断金标准结果是否达到预期；`eval_completed: false` 本身不等于基础设施错误，因为 R2E 测试失败也可能返回非零退出码。失败记录保留 `eval_report.test_status` 中解析到和期望的测试状态，以及对应日志 ID。
+## 文件对应的代码
 
-## 目录中文件与来源
-
-| 文件 | 作用 |
+| 文件 | 使用阶段与作用 |
 | --- | --- |
-| `setup.sh`、`requirements.txt` | 固定 Uni-Agent 版本并安装环境 |
-| `prepare.sh`、`prepare_r2e.py` | 下载固定 R2E 来源、应用筛重清单、生成 Task Config Parquet |
-| `exclusions.json`、`report.json`、`review-decisions.json`、`candidate_pairs.csv` | 来自全量筛重的固定证据与裁决 |
-| `run-oracle.sh`、`oracle-docker.yaml` | 单条或全量 Oracle 的 Docker/Ray 参数 |
-| `parallel_infer_api.py`、`LICENSE.uni-agent` | Uni-Agent 提交 `57968542` 的推理入口副本与许可证 |
-| `summarize_results.py` | 核对预期条数，保存逐题失败详情 |
+| `requirements.txt` | 第 2 步安装运行依赖 |
+| `prepare_r2e.py` | 第 3 步读取固定 HF 来源、校验排除项、重建 gold patch、写 Parquet |
+| `exclusions.json`、`report.json`、`review-decisions.json`、`candidate_pairs.csv` | 第 3 步使用的筛重证据快照 |
+| `parallel_infer_api.py`、`oracle-docker.yaml` | 第 4、5 步启动 Ray 和 Docker Oracle |
+| `summarize_results.py` | 第 4、5 步核对数量和 reward，保存失败详情 |
+| `LICENSE.uni-agent` | 推理入口与补丁重建代码的上游许可证 |
 
-本目录不包含上游整个 `uni_agent` 包，`setup.sh` 会按固定提交取得它。这里的脚本和清单用于复现这一次筛重版本；换 R2E 版本必须重新筛重并更新清单。
+本目录不包含上游整个 `uni_agent` 包，第 2 步固定版本检出提供它。换 R2E 数据版本时，需重新筛重并更新清单。
