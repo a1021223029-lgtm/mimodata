@@ -15,7 +15,8 @@ sha256sum -c checkpoint.sha256
 tar -xzf checkpoint.tar.gz -C /tmp/r2e-oracle-verified
 /home/chushi/r2e-oracle-venv/bin/python -c 'import json; p="/tmp/r2e-oracle-verified/full-batched-summary.json"; print(json.load(open(p)))'
 rm -f /tmp/r2e-oracle-verified/stop-after-batch /tmp/r2e-oracle-verified/stop-e2b-after-batch /tmp/r2e-oracle-verified/stop-docker-tail-after-batch
-/home/chushi/r2e-oracle-venv/bin/python -m pip install e2b
+/home/chushi/r2e-oracle-venv/bin/python -m pip install e2b==2.67.1
+if git -C /home/chushi/uni-agent-r2e-57968542 apply --reverse --check /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/uni_agent_e2b_rebuild.patch 2>/dev/null; then echo 'E2B patch already applied'; else git -C /home/chushi/uni-agent-r2e-57968542 apply /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/uni_agent_e2b_rebuild.patch; fi
 nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/e2b_dns_proxy.py --port 18765 > /tmp/r2e-oracle-verified/e2b-dns-proxy.log 2>&1 < /dev/null &
 nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_e2b_oracle.py --start-index 664 --end-index 4096 --batch-size 10 --concurrency 10 > /tmp/r2e-oracle-verified/e2b-orchestrator.log 2>&1 < /dev/null &
 nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_docker_tail.py --batch-size 32 --concurrency 32 --min-free-gib 80 > /tmp/r2e-oracle-verified/docker-tail-orchestrator.log 2>&1 < /dev/null &
