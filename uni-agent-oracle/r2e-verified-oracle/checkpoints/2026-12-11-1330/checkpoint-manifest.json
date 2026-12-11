@@ -1,0 +1,27 @@
+{
+  "created_utc": "2026-12-11T05:32:46.664696+00:00",
+  "label": "2026-12-11-1330",
+  "source_dataset": "PrimeIntellect/R2E-Gym-Subset-Verified",
+  "source_revision": "b91b703c6e6d4000e609b931bafad193d226ebe0",
+  "expected_rows_after_dedup": 4517,
+  "docker_completed_batches": 83,
+  "docker_progress": {
+    "expected": 4517,
+    "completed": 664,
+    "passed": 663,
+    "failed": 1,
+    "all_passed": false
+  },
+  "progress": {
+    "expected": 4517,
+    "completed": 1695,
+    "passed": 1669,
+    "failed": 26,
+    "docker_completed": 664,
+    "e2b_completed": 610,
+    "docker_tail_completed": 421,
+    "all_passed": false
+  },
+  "task_parquet_sha256": "14896860bc7f9028055567c812f87ef7c613164fc46c7bb5b72d8e765e1bc579",
+  "restore_root": "/tmp/r2e-oracle-verified"
+}
