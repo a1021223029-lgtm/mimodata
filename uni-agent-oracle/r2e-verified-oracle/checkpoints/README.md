@@ -26,3 +26,19 @@ nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent
 如果最终备份尚未生成，将目录名换为 `2026-12-10-1815`，并只运行上级 README 第 5 步的 Docker 执行器。最终备份恢复时，需要在新机器上重新配置 `/home/chushi/.config/e2b/api_key`（权限 `600`）；密钥从不提交到 Git。各执行器按自己的批次目录中的 `results.json` 跳过完成的任务。三个 `stop-...` 文件是保存检查点时使用的停止开关，恢复前必须移除。调度日志会被新运行覆盖；旧日志仍在压缩包中。
 
 恢复后先按上级 README 的 `retry_invalid_docker_tail.py` 命令重测 rows 4128–4159 中无有效 pytest 输出的任务，再继续 Docker tail 后续批次。检查点包含原始失败批次、单条复现日志和重测结果。
+
+## 2026-12-11 新节点续跑记录
+
+已在 `chushi@asrock-1w300-e0-3.mkm.dcgpu` 克隆仓库，验证 `2026-12-10-2050/checkpoint.sha256` 并解压到 `/tmp/r2e-oracle-verified`。新节点只有系统 Python 3.10，因此用用户目录安装 Python 3.12：
+
+```bash
+python3 -m venv /home/chushi/r2e-oracle-venv310
+/home/chushi/r2e-oracle-venv310/bin/python -m pip install uv
+/home/chushi/r2e-oracle-venv310/bin/uv python install 3.12
+/home/chushi/.local/bin/python3.12 -m venv /home/chushi/r2e-oracle-venv
+/home/chushi/r2e-oracle-venv310/bin/uv pip install --python /home/chushi/r2e-oracle-venv/bin/python -r /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/requirements.txt
+```
+
+已应用 `uni_agent_e2b_rebuild.patch` 和 `uni_agent_pandas_pytest.patch`。Docker rows 4128–4159 的 15 条无效结果已精确重测，全部通过，因此 Docker rows 4096–4159 为 64/64。后续 Docker tail 从 row 4160 继续，批次 32、并发 32。E2B SDK 和 DNS 代理已准备，但启动中段需要在新节点配置 `/home/chushi/.config/e2b/api_key`，权限 `600`。
+
+用户要求先将全部 4,517 条各执行一次，最后再集中重测真实失败项。新节点预约到北京时间 2026-12-11 19:30；19:00 开始停止执行器、生成检查点并推送仓库。
