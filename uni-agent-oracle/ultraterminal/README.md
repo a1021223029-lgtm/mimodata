@@ -1,5 +1,7 @@
 # UltraTerminal Oracle 和 NOP
 
+作业 409493 的批次异常、根因和补跑状态见[故障记录](409493-incident-log.md)。
+
 在 Linux 作业节点运行下面的命令。`mimodata` 的 `uni-agent` 子模块固定了运行版本。`harbor_preprocess.py` 按任务 ID 生成 uni-agent 需要的 Parquet，Oracle 和 NOP 都直接调用子模块里的 `examples/inference/parallel_infer_api.py`。[上游入口](https://github.com/verl-project/uni-agent/blob/57968542cab253bb02db7c323b20431eb899c538/examples/inference/parallel_infer_api.py)
 
 同一份 Parquet 通过 `--task-config` 切换两轮。Oracle 执行参考解，预期分数是 `1.0`。NOP 从干净的环境直接进入评分，预期分数是 `0.0`。上游的 `parallel_run_oracle.py` 固定执行 Oracle 模式，本页用支持两轮配置切换的 `parallel_infer_api.py`。
