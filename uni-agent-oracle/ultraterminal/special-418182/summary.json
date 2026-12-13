@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-12-13T13:36:10Z",
+  "scope": "ARVO excluded_reproduction + security_scope_review lists",
+  "backend": "e2b",
+  "concurrency": 5,
+  "dataset_repo": "harness-hub/UltraTerminal",
+  "dataset_revision": "bcf9795872190c41f407e20f54dbb053e0b2c298",
+  "uni_agent_revision": "57968542cab253bb02db7c323b20431eb899c538",
+  "harbor_version": "0.28.0",
+  "total_requested": 601,
+  "by_group": {
+    "arvo": 548,
+    "security": 53
+  },
+  "by_status": {
+    "passed": 548,
+    "execution_error": 53
+  },
+  "by_agent": {
+    "oracle": {
+      "passed": 548,
+      "execution_error": 53
+    },
+    "nop": {
+      "passed": 548,
+      "execution_error": 53
+    }
+  },
+  "oracle_passed": 548,
+  "pair_passed": 548,
+  "attempts_recorded": 1206,
+  "conflicts": {}
+}
