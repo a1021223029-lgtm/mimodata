@@ -4,6 +4,8 @@
 
 清单每行一个 task ID，共 3,135 个，可在对应数据集版本上按 ID 筛选。累计双通过比恢复作业 418182 前的 3,036 个增加了 99 个。
 
+其余 1,788 个 task 的 ID 见[未双通过 ID 清单](not-double-passed-task-ids.txt)，每个 task 的状态、Oracle 和 NOP 结果见[未双通过明细](not-double-passed-task-status.tsv)。其中 `unexpected_reward` 是有评分但未达到预期的 281 个 task。执行错误、待跑、缺少参考解和按范围排除的 task 也列在明细中，各有独立状态。两份 ID 清单合计覆盖全量 4,923 个 task。
+
 ## 全量状态
 
 每个 task 在此表只计一次。通过和有效未通过均有评分记录，执行错误表示评测过程中出现异常。

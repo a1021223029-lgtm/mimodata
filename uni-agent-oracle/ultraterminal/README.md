@@ -1,10 +1,8 @@
 # UltraTerminal Oracle 和 NOP
 
-全量评测快照及 3,135 个双通过 task 的交付清单见[评测汇总](418182-results.md)。
+全量评测快照、3,135 个双通过 task 和其余 1,788 个 task 的状态清单见[评测汇总](418182-results.md)。
 
 作业 409493 的批次异常、根因和补跑状态见[故障记录](409493-incident-log.md)。
-
-ARVO 与安全范围待核查共 601 题的 Oracle 和 NOP 评测见 [special-418182 汇总](special-418182/special-418182-results.md)。
 
 在 Linux 作业节点运行下面的命令。`mimodata` 的 `uni-agent` 子模块固定了运行版本。`harbor_preprocess.py` 按任务 ID 生成 uni-agent 需要的 Parquet，Oracle 和 NOP 都直接调用子模块里的 `examples/inference/parallel_infer_api.py`。[上游入口](https://github.com/verl-project/uni-agent/blob/57968542cab253bb02db7c323b20431eb899c538/examples/inference/parallel_infer_api.py)
 
