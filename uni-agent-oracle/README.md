@@ -2,13 +2,13 @@
 
 `tools/` 放通用任务预处理脚本，`configs/` 放 Oracle 和 NOP 的 E2B、Docker 配置，`patches/` 放上游补丁。`ultracyber/` 保存 UltraCyber 的授权策略盘点脚本和示例清单。`ultraterminal/` 保存 UltraTerminal 的运行说明与结果，`r2e-verified-oracle/` 保存 R2E 独立流程。
 
-[UltraTerminal 操作步骤](ultraterminal/README.md)包含 E2B 安装和密钥配置、单条验证、按任务 ID 批量跑，以及合并 Oracle 和 NOP 分数的完整命令。本页说明怎样从不同的输入格式得到那两轮共用的 Parquet。
+[UltraTerminal 操作步骤](internal/ultraterminal-runbook.md)包含 E2B 安装和密钥配置、单条验证、按任务 ID 批量跑，以及合并 Oracle 和 NOP 分数的完整命令。本页说明怎样从不同的输入格式得到那两轮共用的 Parquet。
 
 筛重后的 R2E-Gym Verified Oracle 使用独立的 Docker 流程，见 [R2E Oracle 操作步骤](r2e-verified-oracle/README.md)。
 
 ## 准备环境
 
-在 Linux 作业节点的 `mimodata` 根目录执行。先完成 [E2B 环境准备](ultraterminal/README.md#准备-e2b-环境)，保留 `$work`、`$checkout`、`$tools_dir` 和 `$entrypoint`，后续命令会用到这些变量。使用 Docker 时，按 [Docker 配置](ultraterminal/README.md#使用-docker)选择对应的 YAML，并将任务目录和挂载源放在用户 home 之外。
+在 Linux 作业节点的 `mimodata` 根目录执行。先完成 [E2B 环境准备](internal/ultraterminal-runbook.md#准备-e2b-环境)，保留 `$work`、`$checkout`、`$tools_dir` 和 `$entrypoint`，后续命令会用到这些变量。使用 Docker 时，按 [Docker 配置](internal/ultraterminal-runbook.md#使用-docker)选择对应的 YAML，并将任务目录和挂载源放在用户 home 之外。
 
 ## 输入格式
 
@@ -57,7 +57,7 @@ PYTHONPATH="$tools_dir/tools" python -c \
 
 ### JSONL 索引
 
-UltraTerminal 的 `data/tasks.jsonl` 一行是一条任务的索引记录。根据 `task_repo`、`task_revision` 和 `task_path` 找到实际任务包，下载或解包到本地后再建索引。已有本地的包，可以按 [pool 筛选示例](ultraterminal/README.md#用-jsonl-的-pool-生成-parquet)传入 `--task-index` 和 `--pool`。已经筛出了任务 ID，则使用 `--task-ids-file`。[UltraTerminal 索引字段和任务包说明](https://huggingface.co/datasets/harness-hub/UltraTerminal#download-task-files)
+UltraTerminal 的 `data/tasks.jsonl` 一行是一条任务的索引记录。根据 `task_repo`、`task_revision` 和 `task_path` 找到实际任务包，下载或解包到本地后再建索引。已有本地的包，可以按 [pool 筛选示例](internal/ultraterminal-runbook.md#用-jsonl-的-pool-生成-parquet)传入 `--task-index` 和 `--pool`。已经筛出了任务 ID，则使用 `--task-ids-file`。[UltraTerminal 索引字段和任务包说明](https://huggingface.co/datasets/harness-hub/UltraTerminal#download-task-files)
 
 如果 JSONL 或 Parquet 里只有题目、对话或索引字段，先补齐 Harbor 任务文件，包括环境定义、参考解和 verifier。[Harbor 任务格式](https://docs.harborframework.com/tasks/overview)
 
@@ -96,11 +96,11 @@ python "$entrypoint" \
   --result-path "$run/nop/results.json"
 ```
 
-两轮结束后，按 [汇总结果](ultraterminal/README.md#汇总结果)生成同一份逐任务 TSV。长期留档时，将报告、`results.json` 和需要保留的日志复制到持久存储。
+两轮结束后，按 [汇总结果](internal/ultraterminal-runbook.md#汇总结果)生成同一份逐任务 TSV。长期留档时，将报告、`results.json` 和需要保留的日志复制到持久存储。
 
 ## 单独盘点 UltraCyber train 的授权策略任务
 
-本节只针对 UltraCyber 的 `train/authorization_policy`。直接运行 UltraTerminal 时，请用 [UltraTerminal 的单条和批量流程](ultraterminal/README.md)，按它自己的任务文件和任务 ID 选取批次。
+本节只针对 UltraCyber 的 `train/authorization_policy`。直接运行 UltraTerminal 时，请用 [UltraTerminal 的单条和批量流程](internal/ultraterminal-runbook.md)，按它自己的任务文件和任务 ID 选取批次。
 
 `batch_authorization.py` 负责把 UltraCyber 训练索引与已发布的授权策略包匹配，并报告缺包。以下命令使用固定版本的索引进行盘点和预处理，再进入上面的 [用 Parquet 直接运行](#用-parquet-直接运行)。若有维护者提供并已审阅的补充包，可以给第二条预处理命令同时加上 `--reviewed-tasks-dir` 和 `--manifest`。
 

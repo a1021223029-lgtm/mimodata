@@ -19,7 +19,7 @@
 
 ### 应用补丁
 
-在[准备 E2B 环境](README.md#准备-e2b-环境)用的同一个 Bash shell 执行。补丁适用于仓库固定的 uni-agent 子模块提交。首次对该 checkout 应用时执行这两行。
+在[准备 E2B 环境](ultraterminal-runbook.md#准备-e2b-环境)用的同一个 Bash shell 执行。补丁适用于仓库固定的 uni-agent 子模块提交。首次对该 checkout 应用时执行这两行。
 
 ```bash
 git -C "$checkout" apply --check "$tools_dir/patches/harbor-force-build.patch"

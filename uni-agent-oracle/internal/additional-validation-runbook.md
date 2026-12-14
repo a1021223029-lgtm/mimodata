@@ -1,12 +1,12 @@
 # special-418182：ARVO 与安全待核查任务评测
 
-本目录保存作业 418182 上对 601 条任务（548 条 ARVO + 53 条安全范围待核查）运行的 Oracle 和 NOP 结果。汇总见 [special-418182-results.md](special-418182-results.md)。
+本目录保存作业 418182 上对 601 条任务（548 条 ARVO + 53 条安全范围待核查）运行的 Oracle 和 NOP 结果。汇总见 [../ultraterminal/additional-validation/results.md](../ultraterminal/additional-validation/results.md)。
 
 ## 文件
 
 | 文件 | 内容 |
 | --- | --- |
-| `special-418182-results.md` | 汇总报告：全量状态、分轮统计、执行错误原因、评测版本 |
+| `../ultraterminal/additional-validation/results.md` | 汇总报告：全量状态、分轮统计、执行错误原因、评测版本 |
 | `quality-report.tsv` | 601 题逐题状态、分数、原因和证据路径 |
 | `attempts.tsv` | 每次尝试的原始分数、有效性、批次和 trial 路径，共 1,206 条 |
 | `summary.json` | 生成时间、数据版本和各状态计数 |
@@ -22,13 +22,13 @@
 
 ## 复现
 
-在作业节点上按 [上级 README](../README.md) 准备好 `$work`、`$checkout` 和 Python 环境后，用同一份 Parquet 跑两轮。任务根目录是 NFS 上的 `/home/chushi/ut-special/tasks-root/tasks`。
+在作业节点上按 [运行说明](ultraterminal-runbook.md) 准备好 `$work`、`$checkout` 和 Python 环境后，用同一份 Parquet 跑两轮。任务根目录是 NFS 上的 `/home/chushi/ut-special/tasks-root/tasks`。
 
 ```bash
 tools_dir=$(realpath uni-agent-oracle)
 entrypoint="$checkout/examples/inference/parallel_infer_api.py"
 run=$(mktemp -d "$work/special.XXXXXX")
-ids_file=$(realpath uni-agent-oracle/ultraterminal/special-418182/targets-arvo-ids.txt)
+ids_file=$(realpath uni-agent-oracle/ultraterminal/additional-validation/targets-arvo-ids.txt)
 
 python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root /home/chushi/ut-special/tasks-root/tasks \
