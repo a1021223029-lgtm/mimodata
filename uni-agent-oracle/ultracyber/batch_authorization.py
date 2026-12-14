@@ -14,6 +14,7 @@ from collections import Counter
 from pathlib import Path, PurePosixPath
 from urllib.request import urlopen
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from prepare_tasks import index_row, load_manifest, verify_task
 
 

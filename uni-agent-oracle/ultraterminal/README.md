@@ -99,7 +99,7 @@ task_id=cedar_authorization-0062a76719bc2b2148d7
 run=$(mktemp -d "$work/single.XXXXXX")
 mkdir -p "$run/oracle" "$run/nop"
 
-python "$tools_dir/harbor_preprocess.py" \
+python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root "$task_root/$task_id" \
   --local-save-dir "$run/index"
 
@@ -109,7 +109,7 @@ test -s "$parquet"
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/oracle-e2b.yaml" \
+  --task-config "$tools_dir/configs/oracle-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency 1 \
   --log-dir "$run/oracle/logs" \
@@ -118,7 +118,7 @@ python "$entrypoint" \
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/nop-e2b.yaml" \
+  --task-config "$tools_dir/configs/nop-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency 1 \
   --log-dir "$run/nop/logs" \
@@ -138,7 +138,7 @@ task_root=$(realpath "$task_root")
 run=$(mktemp -d "$work/batch.XXXXXX")
 mkdir -p "$run/oracle" "$run/nop"
 
-python "$tools_dir/harbor_preprocess.py" \
+python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root "$task_root" \
   --task-ids-file "$ids_file" \
   --local-save-dir "$run/index"
@@ -150,7 +150,7 @@ concurrency=4
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/oracle-e2b.yaml" \
+  --task-config "$tools_dir/configs/oracle-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency "$concurrency" \
   --log-dir "$run/oracle/logs" \
@@ -159,7 +159,7 @@ python "$entrypoint" \
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/nop-e2b.yaml" \
+  --task-config "$tools_dir/configs/nop-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency "$concurrency" \
   --log-dir "$run/nop/logs" \
@@ -178,7 +178,7 @@ curl -fsSL \
   "https://huggingface.co/datasets/harness-hub/UltraTerminal/resolve/$revision/data/tasks.jsonl" \
   -o "$index"
 
-python "$tools_dir/harbor_preprocess.py" \
+python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root "$task_root" \
   --task-index "$index" \
   --pool cyber_authorization \
@@ -233,7 +233,7 @@ printf '结果文件 %s\n' "$run/pair-results.tsv"
 
 ## 使用 Docker
 
-在同一套环境中，把两条命令的 `--task-config` 分别改成 `"$tools_dir/oracle-docker.yaml"` 和 `"$tools_dir/nop-docker.yaml"`。先确认下面两条命令正常。Docker 的数据目录和被挂载的任务目录都应在用户 home 之外。
+在同一套环境中，把两条命令的 `--task-config` 分别改成 `"$tools_dir/configs/oracle-docker.yaml"` 和 `"$tools_dir/configs/nop-docker.yaml"`。先确认下面两条命令正常。Docker 的数据目录和被挂载的任务目录都应在用户 home 之外。
 
 ```bash
 docker info --format '{{.ServerVersion}} {{.DockerRootDir}}'
@@ -262,11 +262,11 @@ docker compose version
 在[准备 E2B 环境](#准备-e2b-环境)用的同一个 Bash shell 执行。补丁适用于仓库固定的 uni-agent 子模块提交。首次对该 checkout 应用时执行这两行。
 
 ```bash
-git -C "$checkout" apply --check "$tools_dir/harbor-force-build.patch"
-git -C "$checkout" apply "$tools_dir/harbor-force-build.patch"
+git -C "$checkout" apply --check "$tools_dir/patches/harbor-force-build.patch"
+git -C "$checkout" apply "$tools_dir/patches/harbor-force-build.patch"
 ```
 
-[补丁](../harbor-force-build.patch)在 Harbor 任务配置里新增 `harbor_force_build`，默认 `false`。设为 `true` 时，uni-agent 在调用 `harbor trial start` 时加入 `--force-build`，使 Harbor 使用任务的 Dockerfile 构建 E2B 模板。批量运行时，把这个字段写进需要构建的那一批的 Oracle 和 NOP YAML，两轮继续调用原来的 `parallel_infer_api.py`。
+[补丁](../patches/harbor-force-build.patch)在 Harbor 任务配置里新增 `harbor_force_build`，默认 `false`。设为 `true` 时，uni-agent 在调用 `harbor trial start` 时加入 `--force-build`，使 Harbor 使用任务的 Dockerfile 构建 E2B 模板。批量运行时，把这个字段写进需要构建的那一批的 Oracle 和 NOP YAML，两轮继续调用原来的 `parallel_infer_api.py`。
 
 ```yaml
 - name: harbor
@@ -329,14 +329,14 @@ VERIFIER
 
 chmod +x "$fixture/solution/solve.sh" "$fixture/tests/test.sh"
 
-python "$tools_dir/harbor_preprocess.py" \
+python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root "$fixture" \
   --local-save-dir "$repro/index"
 parquet="$repro/index/harbor_harbor-force-build-demo.parquet"
 
-cp "$tools_dir/oracle-e2b.yaml" "$repro/oracle-default.yaml"
-cp "$tools_dir/oracle-e2b.yaml" "$repro/oracle-force.yaml"
-cp "$tools_dir/nop-e2b.yaml" "$repro/nop-force.yaml"
+cp "$tools_dir/configs/oracle-e2b.yaml" "$repro/oracle-default.yaml"
+cp "$tools_dir/configs/oracle-e2b.yaml" "$repro/oracle-force.yaml"
+cp "$tools_dir/configs/nop-e2b.yaml" "$repro/nop-force.yaml"
 printf '  harbor_force_build: true\n' >> "$repro/oracle-force.yaml"
 printf '  harbor_force_build: true\n' >> "$repro/nop-force.yaml"
 

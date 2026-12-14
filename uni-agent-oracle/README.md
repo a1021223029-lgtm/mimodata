@@ -1,5 +1,7 @@
 # 用 uni-agent 跑 Harbor Oracle 和 NOP
 
+`tools/` 放通用任务预处理脚本，`configs/` 放 Oracle 和 NOP 的 E2B、Docker 配置，`patches/` 放上游补丁。`ultracyber/` 保存 UltraCyber 的授权策略盘点脚本和示例清单。`ultraterminal/` 保存 UltraTerminal 的运行说明与结果，`r2e-verified-oracle/` 保存 R2E 独立流程。
+
 [UltraTerminal 操作步骤](ultraterminal/README.md)包含 E2B 安装和密钥配置、单条验证、按任务 ID 批量跑，以及合并 Oracle 和 NOP 分数的完整命令。本页说明怎样从不同的输入格式得到那两轮共用的 Parquet。
 
 筛重后的 R2E-Gym Verified Oracle 使用独立的 Docker 流程，见 [R2E Oracle 操作步骤](r2e-verified-oracle/README.md)。
@@ -19,7 +21,7 @@ task_root=$(realpath /path/to/reviewed-harbor-tasks)
 ids_file=$(realpath /path/to/reviewed-task-ids.txt)
 run=$(mktemp -d "$work/from-directories.XXXXXX")
 
-python "$tools_dir/harbor_preprocess.py" \
+python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root "$task_root" \
   --task-ids-file "$ids_file" \
   --local-save-dir "$run/index"
@@ -36,7 +38,7 @@ archives=/path/to/harbor-archives
 manifest=/path/to/reviewed-manifest.json
 run=$(mktemp -d "$work/from-archives.XXXXXX")
 
-python "$tools_dir/prepare_tasks.py" \
+python "$tools_dir/tools/prepare_tasks.py" \
   --manifest "$manifest" \
   --run-dir "$run" \
   --archives-dir "$archives"
@@ -44,11 +46,11 @@ python "$tools_dir/prepare_tasks.py" \
 parquet="$run/tasks.parquet"
 ```
 
-给新数据集写 manifest 时，可参考 [示例清单](examples/ultracyber-dev-reviewed.json)。`dataset` 是结果里的数据集标识，`tasks` 将任务 ID 映射到任务目录摘要。以下命令计算一个已审阅任务目录的摘要。
+给新数据集写 manifest 时，可参考 [示例清单](ultracyber/ultracyber-dev-reviewed.json)。`dataset` 是结果里的数据集标识，`tasks` 将任务 ID 映射到任务目录摘要。以下命令计算一个已审阅任务目录的摘要。
 
 ```bash
 task_dir=/path/to/reviewed-harbor-task
-PYTHONPATH="$tools_dir" python -c \
+PYTHONPATH="$tools_dir/tools" python -c \
   'import sys; from pathlib import Path; from prepare_tasks import task_digest; print(task_digest(Path(sys.argv[1])))' \
   "$task_dir"
 ```
@@ -78,7 +80,7 @@ mkdir -p "$run/oracle" "$run/nop"
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/oracle-e2b.yaml" \
+  --task-config "$tools_dir/configs/oracle-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency 4 \
   --log-dir "$run/oracle/logs" \
@@ -87,7 +89,7 @@ python "$entrypoint" \
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/nop-e2b.yaml" \
+  --task-config "$tools_dir/configs/nop-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency 4 \
   --log-dir "$run/nop/logs" \
@@ -109,14 +111,14 @@ curl -fsSL \
   "https://huggingface.co/datasets/harness-hub/UltraCyber/resolve/$revision/data/train.jsonl" \
   -o "$batch/train.jsonl"
 
-python "$tools_dir/batch_authorization.py" \
+python "$tools_dir/ultracyber/batch_authorization.py" \
   --train-index "$batch/train.jsonl" \
   --run-dir "$batch/inventory" \
   --inventory-only
 
 cat "$batch/inventory/summary.json"
 
-python "$tools_dir/batch_authorization.py" \
+python "$tools_dir/ultracyber/batch_authorization.py" \
   --train-index "$batch/train.jsonl" \
   --run-dir "$batch/prepared" \
   --prepare-only

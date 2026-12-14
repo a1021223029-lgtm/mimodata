@@ -30,7 +30,7 @@ entrypoint="$checkout/examples/inference/parallel_infer_api.py"
 run=$(mktemp -d "$work/special.XXXXXX")
 ids_file=$(realpath uni-agent-oracle/ultraterminal/special-418182/targets-arvo-ids.txt)
 
-python "$tools_dir/harbor_preprocess.py" \
+python "$tools_dir/tools/harbor_preprocess.py" \
   --task-root /home/chushi/ut-special/tasks-root/tasks \
   --task-ids-file "$ids_file" \
   --local-save-dir "$run/index"
@@ -41,7 +41,7 @@ test -s "$parquet"
 RAY_TMPDIR="$(mktemp -d /tmp/uaray.XXXXXX)" \
 python "$entrypoint" \
   --data-path "$parquet" \
-  --task-config "$tools_dir/oracle-e2b.yaml" \
+  --task-config "$tools_dir/configs/oracle-e2b.yaml" \
   --base-url http://unused.invalid/v1 \
   --concurrency 5 \
   --log-dir "$run/oracle/logs" \
