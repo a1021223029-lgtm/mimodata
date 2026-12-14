@@ -14,7 +14,6 @@
 | 缺少 `pytest` | Docker 的 `shared` 和 `supplemental` 批次对 Oracle、NOP 各发现 82 轮。标准输出显示 `No module named pytest`。 | 评分脚本所用 Python 环境缺少依赖，部分脚本仍写出默认零分。按执行错误统计，保留原始 reward。任务镜像应安装并验证同一 Python 的 `pytest`，评分器应在依赖错误时退出并跳过写分。没有修改这次批量运行用的镜像。 |
 | 启动环境缺 `/workspace` | E2B 的 `shared`、`supplemental`、补齐包后的 `software` 以及部分复测批次报工作目录不存在。 | 直接原因是沙箱创建后执行配置要求的工作目录不存在。已确认的同类样本使用了预构建镜像，任务 Dockerfile 内创建目录、复制输入的步骤没有被应用。其余批次只凭 `cwd` 错误无法判断是哪一层漏了配置。当前作业保留 `force_build=false`。 |
 | Docker 拒绝任务的网络模式 | `yresume-20261211T042954-docker-single-software-0000` 至 `0005` 各有 32 轮未生成 `TrialResult`。留存的驱动日志至少有 58 条明确的 `network_mode='no-network' is not supported by EnvironmentType.DOCKER`。 | 这部分是 Harbor 在创建 trial 之前判定当前 Docker 后端不支持对应网络策略。已识别出的不兼容任务回到 E2B，保留了普通 Docker 驱动错误。不能用部分日志把全部 192 轮逐条归因到同一个错误。 |
-| 两个 Docker 批次超时 | `yresume-20261211T051638-docker-single-software-0000` 同时包含 Oracle 30 轮、NOP 32 轮。两边驱动都在 2,700 秒上限退出，`exit=124`，没有可用评分。 | 已确认是外层超时机制终止了驱动。内部阻塞点尚未逐轮定位。这 62 轮随后交给 E2B，已有有效结果的轮次跳过。 |
 | E2B API 连接重置 | 队尾 `zdeferred-e2b-single-software-0000` 的 NOP 有 1 轮 `WriteError`。请求 `api.e2b.dev/v2/sandboxes` 时连接被重置。 | 已确认沙箱创建请求在传输层失败。日志没有服务端根因。该轮和镜像仓库超时分开计数。 |
 | 交互作业步中断 | 约 11:44、12:11、12:40 和 13:08 暂停出结果。早期 `srun` 重连报 `credential expired`，同步进程也收到终止信号，409493 分配仍为 `RUNNING`。 | 现有证据指向交互连接或作业步结束后工作进程随之退出。尚未定位集群凭据为何过期，也没有证据表明分配被撤销。已启用连接保活和同一作业内的逐轮接续，保留每次试跑的日志。 |
 
