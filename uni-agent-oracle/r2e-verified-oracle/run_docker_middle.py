@@ -21,14 +21,20 @@ STOP = ROOT / 'stop-docker-middle-after-batch'
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--max-batches', type=int)
+    parser.add_argument('--start-index', type=int, default=START)
+    parser.add_argument('--end-index', type=int, default=END)
     args = parser.parse_args()
+    if not (664 <= args.start_index < args.end_index <= 4096):
+        parser.error('Require 664 <= start-index < end-index <= 4096')
+    if (args.start_index - 664) % 10 or (args.end_index != 4096 and (args.end_index - 664) % 10):
+        parser.error('Range must align with E2B 10-row batches')
     table = pq.read_table(DATA)
     source_root = ROOT / 'docker-middle-batches'
     target_root = ROOT / 'e2b-batches'
     source_root.mkdir(exist_ok=True)
     done = 0
-    for start in range(START, END, 10):
-        end = min(start + 10, END)
+    for start in range(args.start_index, args.end_index, 10):
+        end = min(start + 10, args.end_index)
         name = f'{start:04d}-{end-1:04d}'
         source = source_root / name
         target = target_root / name

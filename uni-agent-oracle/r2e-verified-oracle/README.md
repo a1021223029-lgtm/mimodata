@@ -99,6 +99,8 @@ nohup /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent
 /home/chushi/r2e-oracle-venv/bin/python -u /home/chushi/mimodata/uni-agent-oracle/r2e-verified-oracle/run_docker_middle.py
 ```
 
+使用剩余拉取额度处理另一个不重叠区间时，可传入与 E2B 的 10 行分组对齐的范围；例如作业 422867 还执行了 `--start-index 3974 --end-index 4004`。Docker Hub 额度不足时执行器等待额度恢复；预约将结束时可创建 `/tmp/r2e-oracle-verified/stop-docker-middle-after-batch`，重新执行相同命令会跳过已提升的批次。
+
 为保留已通过的任务，`retry_invalid_docker_tail.py` 只挑出 `found_eval_status=false` 的行重测，核对任务 ID 后只替换获得有效 pytest 输出的结果，同时保存原始结果。rows 4096–4127 的 17 条无效结果重测后全部通过，该批现在为 32/32；rows 4128–4159 仍有 15 条需要按下列命令重测。Docker Hub 额度不足时，命令会自动等待；20:50 检查点前应先停止等待进程。
 
 ```bash
