@@ -125,6 +125,8 @@ def main() -> None:
     parser.add_argument("--concurrency", type=int, default=10)
     parser.add_argument("--end-index", type=int, default=4096)
     parser.add_argument("--max-batches", type=int)
+    parser.add_argument("--defer-infrastructure-failures", action="store_true",
+                        help="After three failed attempts, leave the batch for the final retry pass")
     args = parser.parse_args()
     if args.start_index < 0 or args.batch_size < 1 or not 1 <= args.concurrency <= args.batch_size:
         parser.error("Require start-index >= 0 and 1 <= concurrency <= batch-size")
@@ -162,6 +164,15 @@ def main() -> None:
             if (directory / "results.json").exists():
                 run_batch(table, start, end, args.concurrency, root, key)
                 continue
+            deferred = directory / "deferred-infra.json"
+            if args.defer_infrastructure_failures and (
+                deferred.exists() or (directory / "results-infra-attempt-3.json").exists()
+            ):
+                if not deferred.exists():
+                    write_json(deferred, {"start_index": start, "end_index": end,
+                                          "reason": "three prior infrastructure attempts failed"})
+                print(f"Deferring E2B rows {start}-{end - 1} until final retry pass", flush=True)
+                continue
             if STOP_FILE.exists():
                 print(f"Checkpoint requested; stopping before E2B rows {start}-{end - 1}", flush=True)
                 break
@@ -176,7 +187,14 @@ def main() -> None:
                     log_path = directory / "driver.log"
                     if log_path.exists():
                         log_path.rename(directory / f"driver-attempt-{attempt}.log")
-                    if attempt == 3 or STOP_FILE.exists():
+                    if STOP_FILE.exists():
+                        raise
+                    if attempt == 3:
+                        if args.defer_infrastructure_failures:
+                            write_json(deferred, {"start_index": start, "end_index": end,
+                                                  "reason": "three infrastructure attempts failed"})
+                            print(f"Deferring E2B rows {start}-{end - 1} until final retry pass", flush=True)
+                            break
                         raise
                     print(f"Infrastructure error in batch {start}-{end - 1}; retrying in {60 * attempt}s", flush=True)
                     time.sleep(60 * attempt)
