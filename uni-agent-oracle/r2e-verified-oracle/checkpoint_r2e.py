@@ -92,6 +92,8 @@ def main() -> None:
             Path("e2b-progress.json"),
             Path("e2b-orchestrator.log"),
             Path("e2b-dns-proxy.log"),
+            Path("docker-middle-batches"),
+            Path("docker-middle-orchestrator.log"),
             Path("docker-tail-batches"),
             Path("docker-diagnostic"),
             Path("docker-tail-retries"),

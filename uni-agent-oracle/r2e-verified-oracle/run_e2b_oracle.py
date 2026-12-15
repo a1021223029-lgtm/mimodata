@@ -44,7 +44,7 @@ def progress(root: Path, start_index: int, total: int, batch_size: int, end_inde
     tail = json.loads(tail_path.read_text(encoding="utf-8")) if tail_path.exists() else {
         "completed": 0, "passed": 0, "failed": 0,
     }
-    completed = passed = failed = 0
+    completed = passed = failed = docker_middle_completed = 0
     for start in range(start_index, end_index, batch_size):
         end = min(start + batch_size, end_index)
         result_path = batch_dir(root, start, end) / "results.json"
@@ -54,6 +54,8 @@ def progress(root: Path, start_index: int, total: int, batch_size: int, end_inde
         if len(rows) != end - start:
             raise ValueError(f"Incomplete batch: {result_path}")
         completed += len(rows)
+        if (batch_dir(root, start, end) / "backend.json").exists():
+            docker_middle_completed += len(rows)
         passed += sum(float(row.get("reward") or 0) >= 1 for row in rows)
         failed += sum(float(row.get("reward") or 0) < 1 for row in rows)
     result = {
@@ -62,7 +64,8 @@ def progress(root: Path, start_index: int, total: int, batch_size: int, end_inde
         "passed": docker["passed"] + passed + tail["passed"],
         "failed": docker["failed"] + failed + tail["failed"],
         "docker_completed": start_index,
-        "e2b_completed": completed,
+        "e2b_completed": completed - docker_middle_completed,
+        "docker_middle_completed": docker_middle_completed,
         "docker_tail_completed": tail["completed"],
         "all_passed": start_index + completed + tail["completed"] == total and docker["failed"] + failed + tail["failed"] == 0,
     }
